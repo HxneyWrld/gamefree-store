@@ -10,3 +10,11 @@ maqueta/cartelera-img/
 
 # Portadas de ejemplo de la app (copia local, no son nuestras)
 web/public/portadas/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Salida del recolector
+recolector/salida/
