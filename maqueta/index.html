@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameFree · Juegos gratis y ofertas (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Courier+Prime:wght@400;700&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* 1. Colores y letras: se cambian aquí y afectan toda la página */
+    :root {
+      --papel: #f1e8d2;      /* fondo crema */
+      --cartulina: #fbf5e4;  /* papel del boleto */
+      --tinta: #1d1a17;
+      --roja: #b92b1c;
+      --cartel: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+      --texto: "Libre Franklin", "Segoe UI", Arial, sans-serif;
+      --maquina: "Courier Prime", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* 2. Fondo: color crema más un grano de papel dibujado con SVG */
+    body {
+      background: var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .18 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+      color: var(--tinta);
+      font: 16px/1.45 var(--texto);
+    }
+
+    .pagina { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    a:focus-visible { outline: 3px dashed var(--tinta); outline-offset: 3px; }
+
+    /* 3. Encabezado */
+    header { text-align: center; border-bottom: 6px double var(--tinta); }
+    .marca {
+      font: 900 clamp(3.5rem, 15vw, 8rem)/.9 var(--cartel);
+      text-transform: uppercase;
+      text-shadow: 3px 2px 0 rgba(185, 43, 28, .55); /* tinta roja corrida */
+    }
+    .lema { font: 700 .85rem var(--maquina); text-transform: uppercase; letter-spacing: .12em; margin: 8px 0 16px; }
+    nav { display: flex; justify-content: center; border-top: 2px solid var(--tinta); }
+    nav a {
+      padding: 8px 28px;
+      font: 900 1.5rem var(--cartel);
+      text-transform: uppercase;
+      color: inherit;
+      text-decoration: none;
+    }
+    nav a + a { border-left: 2px solid var(--tinta); }
+    nav a:hover { background: var(--tinta); color: var(--papel); }
+
+    h2 {
+      display: flex; align-items: center; gap: 14px;
+      margin: 40px 0 20px;
+      font: 900 2.4rem var(--cartel);
+      text-transform: uppercase;
+      color: var(--roja);
+    }
+    h2::after { content: ""; flex: 1; border-top: 2px solid var(--tinta); }
+
+    /* 4. Los boletos: primero el diseño de celular (una columna) */
+    .rejilla { display: grid; gap: 24px; }
+
+    .boleto {
+      display: grid;
+      filter: drop-shadow(3px 4px 0 rgba(29, 26, 23, .22));
+    }
+    .cuerpo, .talon { background: var(--cartulina); }
+
+    .cuerpo {
+      padding: 18px;
+      /* muescas: dos círculos recortados en las esquinas de abajo */
+      -webkit-mask: radial-gradient(circle at 0 100%, #0000 12px, #000 12.5px) left / 51% 100% no-repeat,
+                    radial-gradient(circle at 100% 100%, #0000 12px, #000 12.5px) right / 51% 100% no-repeat;
+              mask: radial-gradient(circle at 0 100%, #0000 12px, #000 12.5px) left / 51% 100% no-repeat,
+                    radial-gradient(circle at 100% 100%, #0000 12px, #000 12.5px) right / 51% 100% no-repeat;
+    }
+    .marco { border: 3px double var(--tinta); padding: 14px 16px; height: 100%; }
+
+    .talon {
+      padding: 18px 18px 16px;
+      text-align: center;
+      border-top: 3px dashed var(--tinta); /* perforación */
+      -webkit-mask: radial-gradient(circle at 0 0, #0000 12px, #000 12.5px) left / 51% 100% no-repeat,
+                    radial-gradient(circle at 100% 0, #0000 12px, #000 12.5px) right / 51% 100% no-repeat;
+              mask: radial-gradient(circle at 0 0, #0000 12px, #000 12.5px) left / 51% 100% no-repeat,
+                    radial-gradient(circle at 100% 0, #0000 12px, #000 12.5px) right / 51% 100% no-repeat;
+    }
+
+    .tienda { font: 700 .8rem var(--maquina); text-transform: uppercase; letter-spacing: .1em; }
+    h3 { font: 900 2.1rem/1 var(--cartel); text-transform: uppercase; margin: 8px 0 12px; }
+    .precio { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+    .antes { font: 400 1.05rem var(--maquina); text-decoration: line-through var(--roja) 2px; }
+    .ahora { font: 900 2.4rem/1 var(--cartel); color: var(--roja); text-transform: uppercase; }
+    .vence { margin-top: 10px; font: 400 .9rem var(--maquina); }
+    .vence strong { font-weight: 700; }
+
+    .serie { font: 400 .8rem var(--maquina); }
+    .codigo {
+      height: 34px; margin: 8px auto 12px; max-width: 150px;
+      /* barras de distinto ancho, sin transiciones de color */
+      background: repeating-linear-gradient(90deg,
+        var(--tinta) 0 2px, #0000 2px 4px, var(--tinta) 4px 5px, #0000 5px 9px,
+        var(--tinta) 9px 13px, #0000 13px 15px, var(--tinta) 15px 16px, #0000 16px 19px);
+    }
+    .boton {
+      display: inline-block;
+      padding: 10px 18px;
+      background: var(--roja);
+      border: 2px solid var(--tinta);
+      box-shadow: 3px 3px 0 var(--tinta);
+      color: var(--cartulina);
+      font: 900 1.25rem var(--cartel);
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .boton:active { translate: 3px 3px; box-shadow: none; }
+
+    /* Boleto destacado: talón en rojo */
+    .destacado h3 { font-size: clamp(2.6rem, 7vw, 4rem); }
+    .destacado .talon { background: var(--roja); color: var(--cartulina); }
+    .destacado .codigo { filter: invert(1); }
+    .destacado .boton { background: var(--cartulina); color: var(--tinta); }
+
+    /* A punto de arrancar: el talón queda torcido y colgando */
+    .urgente .talon { rotate: 3deg; transform-origin: 0 0; translate: 0 6px; border-top-color: var(--roja); }
+    .urgente { margin-bottom: 18px; }
+    .urgente .vence { color: var(--roja); }
+    .sello {
+      display: inline-block;
+      margin-bottom: 8px; padding: 2px 10px;
+      border: 3px solid var(--roja);
+      outline: 1px solid var(--roja); outline-offset: 2px;
+      color: var(--roja);
+      font: 900 1.15rem var(--cartel);
+      text-transform: uppercase; letter-spacing: .08em;
+      rotate: -4deg;
+    }
+
+    /* 5. Estados de la lista */
+    .estado {
+      border: 3px dashed var(--tinta);
+      background: var(--cartulina);
+      padding: 28px 18px;
+      text-align: center;
+    }
+    .estado h3 { margin-top: 0; }
+    .estado p { margin-bottom: 14px; }
+    .estado.falla { border-color: var(--roja); }
+    .puntos span { animation: parpadeo 1.2s steps(1) infinite; }
+    .puntos span:nth-child(2) { animation-delay: .2s; }
+    .puntos span:nth-child(3) { animation-delay: .4s; }
+    @keyframes parpadeo { 50% { opacity: .15; } }
+    @media (prefers-reduced-motion: reduce) { .puntos span { animation: none; } }
+
+    footer { margin-top: 48px; padding-top: 14px; border-top: 6px double var(--tinta); text-align: center; font: 400 .85rem var(--maquina); }
+
+    /* 6. Computador: dos columnas y el talón pasa a la derecha */
+    @media (min-width: 760px) {
+      .rejilla { grid-template-columns: 1fr 1fr; }
+      .destacado { grid-column: 1 / -1; }
+      .estados { grid-template-columns: repeat(3, 1fr); }
+
+      .boleto { grid-template-columns: 1fr 160px; }
+      .destacado { grid-template-columns: 1fr 250px; }
+
+      .cuerpo {
+        -webkit-mask: radial-gradient(circle at 100% 0, #0000 12px, #000 12.5px) top / 100% 51% no-repeat,
+                      radial-gradient(circle at 100% 100%, #0000 12px, #000 12.5px) bottom / 100% 51% no-repeat;
+                mask: radial-gradient(circle at 100% 0, #0000 12px, #000 12.5px) top / 100% 51% no-repeat,
+                      radial-gradient(circle at 100% 100%, #0000 12px, #000 12.5px) bottom / 100% 51% no-repeat;
+      }
+      .talon {
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        padding: 16px 12px;
+        border-top: 0;
+        border-left: 3px dashed var(--tinta);
+        -webkit-mask: radial-gradient(circle at 0 0, #0000 12px, #000 12.5px) top / 100% 51% no-repeat,
+                      radial-gradient(circle at 0 100%, #0000 12px, #000 12.5px) bottom / 100% 51% no-repeat;
+                mask: radial-gradient(circle at 0 0, #0000 12px, #000 12.5px) top / 100% 51% no-repeat,
+                      radial-gradient(circle at 0 100%, #0000 12px, #000 12.5px) bottom / 100% 51% no-repeat;
+      }
+      .codigo { width: 110px; }
+      .urgente .talon { rotate: 4deg; translate: 7px 0; border-left-color: var(--roja); }
+    }
+  </style>
+</head>
+<body>
+  <div class="pagina">
+
+    <header>
+      <p class="marca">GameFree</p>
+      <p class="lema">Juegos de pago gratis por tiempo limitado · Maqueta con datos inventados</p>
+      <nav aria-label="Secciones">
+        <a href="#gratis">Gratis</a>
+        <a href="#ofertas">Ofertas</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="gratis">
+        <h2>Gratis</h2>
+        <div class="rejilla">
+
+          <article class="boleto destacado urgente">
+            <div class="cuerpo"><div class="marco">
+              <p class="sello">Últimas horas</p>
+              <p class="tienda">Epic Games Store</p>
+              <h3>El faro de los ahogados</h3>
+              <p class="precio"><s class="antes">US$ 24,99</s> <span class="ahora">Gratis</span></p>
+              <p class="vence">Vence <strong>hoy, 25/12/2026, 23:59</strong></p>
+            </div></div>
+            <div class="talon">
+              <p class="serie">N.º 000481</p>
+              <div class="codigo" aria-hidden="true"></div>
+              <a class="boton" href="#">Reclamar</a>
+            </div>
+          </article>
+
+          <article class="boleto">
+            <div class="cuerpo"><div class="marco">
+              <p class="tienda">Steam</p>
+              <h3>Cartógrafo lunar</h3>
+              <p class="precio"><s class="antes">US$ 14,99</s> <span class="ahora">Gratis</span></p>
+              <p class="vence">Vence el <strong>29/12/2026</strong></p>
+            </div></div>
+            <div class="talon">
+              <p class="serie">N.º 000482</p>
+              <div class="codigo" aria-hidden="true"></div>
+              <a class="boton" href="#">Reclamar</a>
+            </div>
+          </article>
+
+          <article class="boleto">
+            <div class="cuerpo"><div class="marco">
+              <p class="tienda">GOG</p>
+              <h3>La posada del cuervo</h3>
+              <p class="precio"><s class="antes">US$ 9,99</s> <span class="ahora">Gratis</span></p>
+              <p class="vence">Vence el <strong>02/01/2027</strong></p>
+            </div></div>
+            <div class="talon">
+              <p class="serie">N.º 000483</p>
+              <div class="codigo" aria-hidden="true"></div>
+              <a class="boton" href="#">Reclamar</a>
+            </div>
+          </article>
+
+          <article class="boleto destacado">
+            <div class="cuerpo"><div class="marco">
+              <p class="tienda">Epic Games Store</p>
+              <h3>Turbo Chatarra 3000</h3>
+              <p class="precio"><s class="antes">US$ 19,99</s> <span class="ahora">Gratis</span></p>
+              <p class="vence">Vence el <strong>07/01/2027</strong></p>
+            </div></div>
+            <div class="talon">
+              <p class="serie">N.º 000484</p>
+              <div class="codigo" aria-hidden="true"></div>
+              <a class="boton" href="#">Reclamar</a>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <section id="ofertas">
+        <h2>Ofertas</h2>
+        <div class="rejilla">
+
+          <article class="boleto">
+            <div class="cuerpo"><div class="marco">
+              <p class="tienda">Steam · 75 % menos</p>
+              <h3>Reino de hojalata</h3>
+              <p class="precio"><s class="antes">US$ 39,99</s> <span class="ahora">US$ 9,99</span></p>
+              <p class="vence">Vence el <strong>05/01/2027</strong></p>
+            </div></div>
+            <div class="talon">
+              <p class="serie">N.º 000485</p>
+              <div class="codigo" aria-hidden="true"></div>
+              <a class="boton" href="#">Reclamar</a>
+            </div>
+          </article>
+
+          <article class="boleto">
+            <div class="cuerpo"><div class="marco">
+              <p class="tienda">GOG · 60 % menos</p>
+              <h3>Abismo de sal</h3>
+              <p class="precio"><s class="antes">US$ 29,99</s> <span class="ahora">US$ 11,99</span></p>
+              <p class="vence">Vence el <strong>03/01/2027</strong></p>
+            </div></div>
+            <div class="talon">
+              <p class="serie">N.º 000486</p>
+              <div class="codigo" aria-hidden="true"></div>
+              <a class="boton" href="#">Reclamar</a>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Solo para la maqueta: en la web real se muestra uno a la vez, en lugar de la lista -->
+      <section>
+        <h2>Estados</h2>
+        <div class="rejilla estados">
+
+          <div class="estado" role="status">
+            <h3>Cargando</h3>
+            <p>Estamos imprimiendo tus boletos<span class="puntos" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>
+          </div>
+
+          <div class="estado falla" role="alert">
+            <h3>Taquilla cerrada</h3>
+            <p>No pudimos traer la lista de juegos. Inténtalo de nuevo en unos minutos.</p>
+            <a class="boton" href="#">Reintentar</a>
+          </div>
+
+          <div class="estado">
+            <h3>Boletos agotados</h3>
+            <p>Hoy no hay juegos gratis. Mientras tanto, mira las ofertas.</p>
+            <a class="boton" href="#ofertas">Ver ofertas</a>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <footer>GameFree · gamefree.store · Juegos, precios y fechas inventados</footer>
+
+  </div>
+</body>
+</html>

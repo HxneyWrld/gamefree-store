@@ -1,0 +1,9 @@
+# Claves: nunca se suben
+.env
+
+# Se generan solos
+node_modules
+.next
+
+# Portadas de ejemplo de la maqueta (no son nuestras)
+maqueta/cartelera-img/
