@@ -68,6 +68,11 @@ def test_el_entorno_manda_sobre_el_archivo(tmp_path):
     assert leer_config(archivo, entorno={"SUPABASE_SECRET_KEY": "otra"}) == (URL, "otra")
 
 
+def test_ignora_saltos_de_linea_en_el_entorno(tmp_path):
+    entorno = {"SUPABASE_URL": f"{URL}\n", "SUPABASE_SECRET_KEY": " abc\r\n"}
+    assert leer_config(tmp_path / "no-existe", entorno=entorno) == (URL, "abc")
+
+
 def test_sin_claves(tmp_path):
     assert leer_config(tmp_path / "no-existe", entorno={}) is None
 

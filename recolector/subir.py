@@ -23,7 +23,8 @@ def leer_config(archivo=ARCHIVO_ENV, entorno=os.environ):
             nombre, separador, valor = linea.partition("=")
             if separador and not nombre.strip().startswith("#"):
                 valores[nombre.strip()] = valor.strip().strip("\"'")
-    url, clave = (entorno.get(v) or valores.get(v, "") for v in VARIABLES)
+    # strip: un salto de línea pegado con la clave haría fallar la petición mostrándola en el error
+    url, clave = ((entorno.get(v) or valores.get(v, "")).strip() for v in VARIABLES)
 
     if not url and not clave:
         return None

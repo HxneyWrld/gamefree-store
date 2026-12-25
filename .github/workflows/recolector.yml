@@ -1,0 +1,43 @@
+name: Recolector
+
+on:
+  schedule:
+    # Cada 3 horas, en el minuto 17 (hora UTC). La hora en punto suele ir con retraso.
+    - cron: "17 */3 * * *"
+  workflow_dispatch: # botón "Run workflow" para lanzarlo a mano
+
+# El flujo solo puede leer el repositorio
+permissions:
+  contents: read
+
+# Nunca dos recolecciones a la vez
+concurrency:
+  group: recolector
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Recolectar y guardar en Supabase
+        working-directory: recolector
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          # Sin secretos, main.py solo guardaría un archivo local y parecería que todo va bien
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::error::Faltan los secretos SUPABASE_URL o SUPABASE_SECRET_KEY"
+            exit 1
+          fi
+          python main.py
