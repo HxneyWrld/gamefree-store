@@ -7,3 +7,6 @@ node_modules
 
 # Portadas de ejemplo de la maqueta (no son nuestras)
 maqueta/cartelera-img/
+
+# Portadas de ejemplo de la app (copia local, no son nuestras)
+web/public/portadas/
