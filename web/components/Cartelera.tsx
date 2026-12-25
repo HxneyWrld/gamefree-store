@@ -15,7 +15,11 @@ import TarjetaJuego from "./TarjetaJuego";
 const normalizar = (t: string) =>
   t.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").trim();
 
-export default function Cartelera({ juegos }: { juegos: Juego[] }) {
+const UN_DIA = 24 * 3600 * 1000;
+
+type Propiedades = { juegos: Juego[]; actualizado: string | null };
+
+export default function Cartelera({ juegos, actualizado }: Propiedades) {
   const parametros = useSearchParams();
   const ahora = useAhora();
   if (!ahora) return <Esqueleto />;
@@ -36,8 +40,15 @@ export default function Cartelera({ juegos }: { juegos: Juego[] }) {
     cambiarParametro("q", "");
   }
 
+  const atrasada = actualizado !== null && ahora - Date.parse(actualizado) > UN_DIA;
+
   return (
     <>
+      {atrasada && (
+        <p className="atrasada" role="status">
+          La lista lleva más de un día sin actualizarse: puede haber cambios en las tiendas.
+        </p>
+      )}
       {destacado && <Destacado juego={destacado} ahora={ahora} />}
 
       <section id="gratis">

@@ -13,7 +13,7 @@ export default function TarjetaJuego({ juego, ahora }: { juego: Juego; ahora: nu
       target="_blank"
       rel="noopener"
     >
-      <Portada key={juego.portada} juego={juego} />
+      <Portada key={juego.portada ?? juego.enlace} juego={juego} />
       <h3 translate="no">{juego.nombre}</h3>
       <p>{juego.tienda}</p>
       <p className="tiempo">{textoRestante(juego, ahora)}</p>

@@ -3,7 +3,7 @@ import type { Juego } from "./juegos";
 const HORA = 3600 * 1000;
 const ESCALA_BARRA = 14 * 24 * HORA; // barra llena = 14 días o más, igual para todos
 
-// GamerPower no indica zona horaria: la fecha se lee con la hora del visitante
+// Las fechas vienen en UTC; sin fecha cuenta como "no vence"
 const final = (juego: Juego) => (juego.fin ? new Date(juego.fin).getTime() : Infinity);
 
 // Solo los que no han vencido; primero el que vence antes, sin fecha al final
@@ -22,7 +22,7 @@ export function desglose(juego: Juego, ahora: number) {
 }
 
 export function textoRestante(juego: Juego, ahora: number): string {
-  if (!juego.fin) return "Sin fecha límite";
+  if (!juego.fin) return juego.estadoFin === "desconocida" ? "Fecha por confirmar" : "Sin fecha límite";
   const { dias, horas, minutos } = desglose(juego, ahora);
   if (dias > 0) return `Quedan ${dias} d ${horas} h`;
   return horas > 0 ? `Quedan ${horas} h ${minutos} min` : `Quedan ${minutos} min`;

@@ -1,3 +1,5 @@
+import { usaDatosDeEjemplo } from "@/lib/juegos";
+
 export default function PieDePagina() {
   return (
     <footer>
@@ -9,7 +11,9 @@ export default function PieDePagina() {
           </a>
           . Las marcas y portadas son de sus dueños.
         </p>
-        <p>Datos de ejemplo guardados el 25/12/2026; la disponibilidad puede haber cambiado.</p>
+        {usaDatosDeEjemplo() && (
+          <p>Datos de ejemplo guardados el 25/12/2026; la disponibilidad puede haber cambiado.</p>
+        )}
       </div>
     </footer>
   );

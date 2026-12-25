@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from transformar import convertir_fecha, convertir_precio, limpiar_nombre, transformar
+from transformar import clasificar_fin, convertir_fecha, convertir_precio, limpiar_nombre, transformar
 
 AHORA = datetime(2026, 12, 25, 12, 0, tzinfo=timezone.utc)
 
@@ -33,6 +33,8 @@ def test_juego_normal():
             "precio_anterior": 19.99,
             "inicio": "2026-12-20T10:00:00Z",
             "fin": "2026-12-30T23:59:00Z",
+            "estado_fin": "con_fecha",
+            "fin_original": None,
             "url_imagen": "https://www.gamerpower.com/offers/1b/inventada.jpg",
             "enlace": "https://www.gamerpower.com/open/inventado",
             "recolectado_en": "2026-12-25T12:00:00Z",
@@ -81,12 +83,32 @@ def test_sin_fecha_o_con_fecha_rara_queda_vacia(fecha):
 def test_fecha_ausente():
     crudo = juego()
     del crudo["end_date"]
-    assert transformar([crudo], AHORA)[0]["fin"] is None
+    assert transformar([crudo], AHORA)[0]["estado_fin"] == "desconocida"
+
+
+@pytest.mark.parametrize(
+    "texto, esperado",
+    [
+        ("N/A", ("sin_limite", None, None)),
+        ("2026-12-30 23:59:00", ("con_fecha", "2026-12-30T23:59:00Z", None)),
+        ("pronto", ("desconocida", None, "pronto")),
+        ("", ("desconocida", None, None)),
+        (None, ("desconocida", None, None)),
+        (123, ("desconocida", None, "123")),
+        ("0001-01-01 00:00:00", ("desconocida", None, "0001-01-01 00:00:00")),
+    ],
+)
+def test_distingue_sin_limite_de_fecha_mala(texto, esperado):
+    assert clasificar_fin(texto) == esperado
+
+
+def test_quita_caracteres_invisibles():
+    assert limpiar_nombre("Uno\x00\u00a0Dos Giveaway") == "Uno Dos"
 
 
 @pytest.mark.parametrize(
     "texto, precio",
-    [("$59.99", 59.99), ("$1,299.00", 1299.0), ("N/A", None), ("gratis", None), (None, None), ("$-5", None)],
+    [("$59.99", 59.99), ("$1,299.00", 1299.0), ("N/A", None), ("gratis", None), (None, None), ("$-5", None), ("$999999999999", None)],
 )
 def test_precios(texto, precio):
     assert convertir_precio(texto) == precio

@@ -8,7 +8,7 @@ const precio = new Intl.NumberFormat("es-CO", { style: "currency", currency: "US
 export default function Destacado({ juego, ahora }: { juego: Juego; ahora: number }) {
   return (
     <section className="destacado" aria-label="Juego que vence antes">
-      <Portada key={juego.portada} juego={juego} principal />
+      <Portada key={juego.portada ?? juego.enlace} juego={juego} principal />
       <div className={venceEnPoco(juego, ahora) ? "pronto-vence" : undefined}>
         <p className="etiqueta">Vence primero</p>
         <h2 translate="no">{juego.nombre}</h2>

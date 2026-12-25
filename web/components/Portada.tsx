@@ -9,7 +9,7 @@ export default function Portada({ juego, principal = false }: { juego: Juego; pr
   const [fallo, setFallo] = useState(false);
 
   // Si la imagen no existe, se muestra un recuadro con el nombre
-  if (fallo) {
+  if (fallo || !juego.portada) {
     return (
       <div className="portada sin-portada" aria-hidden="true">
         {juego.nombre}

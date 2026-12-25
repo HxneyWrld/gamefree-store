@@ -12,9 +12,14 @@ ETIQUETAS_TITULO = re.compile(
 )
 
 
+def limpiar_texto(texto):
+    """Junta los espacios y quita caracteres invisibles que la base de datos rechaza."""
+    return "".join(c for c in " ".join(texto.split()) if c.isprintable())
+
+
 def limpiar_nombre(titulo):
     """'Dwarven Realms (Steam) Key Giveaway' -> 'Dwarven Realms'"""
-    nombre = re.sub(r"\s*(?:key\s+)?giveaway\s*$", "", titulo.strip(), flags=re.IGNORECASE)
+    nombre = re.sub(r"\s*(?:key\s+)?giveaway\s*$", "", limpiar_texto(titulo), flags=re.IGNORECASE)
     while ETIQUETAS_TITULO.search(nombre):
         nombre = ETIQUETAS_TITULO.sub("", nombre)
     return nombre.strip()
@@ -27,7 +32,8 @@ def convertir_precio(texto):
     coincidencia = re.fullmatch(r"\$(\d{1,3}(?:,\d{3})*|\d+)(\.\d{1,2})?", texto.strip())
     if not coincidencia:
         return None
-    return float(coincidencia[1].replace(",", "") + (coincidencia[2] or ""))
+    precio = float(coincidencia[1].replace(",", "") + (coincidencia[2] or ""))
+    return precio if precio < 1_000_000 else None  # un precio absurdo no cabe en la tabla
 
 
 def convertir_fecha(texto):
@@ -41,7 +47,23 @@ def convertir_fecha(texto):
         fecha = datetime.strptime(texto.strip(), "%Y-%m-%d %H:%M:%S")
     except ValueError:
         return None
+    if not 2000 <= fecha.year <= 2100:
+        return None
     return formatear(fecha.replace(tzinfo=timezone.utc))
+
+
+def clasificar_fin(texto):
+    """Devuelve (estado_fin, fin, fin_original).
+
+    Distingue "no tiene fecha límite" (N/A) de "llegó algo que no se entiende".
+    """
+    if isinstance(texto, str) and texto.strip().upper() == "N/A":
+        return "sin_limite", None, None
+    fecha = convertir_fecha(texto)
+    if fecha:
+        return "con_fecha", fecha, None
+    original = None if texto is None else limpiar_texto(str(texto))[:100]
+    return "desconocida", None, original or None
 
 
 def formatear(fecha):
@@ -67,11 +89,14 @@ def transformar_juego(crudo, recolectado_en):
     titulo = crudo.get("title")
     enlace = enlace_seguro(crudo.get("open_giveaway_url"))
     # Sin tienda, id, nombre o enlace no hay nada que mostrar
-    if not tienda or type(identificador) is not int or not isinstance(titulo, str) or not enlace:
+    id_valido = type(identificador) is int and 0 < identificador < 2**63
+    if not tienda or not id_valido or not isinstance(titulo, str) or not enlace:
         return None
     nombre = limpiar_nombre(titulo)
     if not nombre:
         return None
+
+    estado_fin, fin, fin_original = clasificar_fin(crudo.get("end_date"))
 
     return {
         "id": identificador,
@@ -80,7 +105,9 @@ def transformar_juego(crudo, recolectado_en):
         "solo_movil": "PC" not in plataformas and bool({"Android", "iOS"} & set(plataformas)),
         "precio_anterior": convertir_precio(crudo.get("worth")),
         "inicio": convertir_fecha(crudo.get("published_date")),
-        "fin": convertir_fecha(crudo.get("end_date")),
+        "fin": fin,
+        "estado_fin": estado_fin,
+        "fin_original": fin_original,
         "url_imagen": enlace_seguro(crudo.get("image")),
         "enlace": enlace,
         "recolectado_en": recolectado_en,
