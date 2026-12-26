@@ -55,3 +55,14 @@ test("sin instrucciones", () => {
     assert.deepEqual(armarPasos(vacio, "Epic"), { idioma: "en", lineas: [], sello: null });
   }
 });
+
+test("itch.io: pasos en español y su cuenta es la de la tienda", () => {
+  const r = armarPasos('1. Click the button "Download or Claim" before the offer expires.\n2. Login into your itch.io account to access the game.\n3. Then click Download / Claim to add the game to your library for free.\n4. Open the Juego Inventado page on itch.io.', "Itch.io");
+  assert.equal(r.idioma, "es");
+  assert.equal(r.lineas[1], "Inicia sesión en tu cuenta de itch.io.");
+  assert.equal(r.sello, "solo-tienda");
+});
+
+test("pedir cuenta de itch.io desde otra tienda sí es otro sitio", () => {
+  assert.equal(armarPasos("1. Sign in to your itch.io account.", "Steam").sello, "otro-sitio");
+});

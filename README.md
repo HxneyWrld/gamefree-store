@@ -1,6 +1,6 @@
 # GameFree
 
-Web que reúne los juegos de pago que están **gratis por tiempo limitado** en Steam, Epic Games Store y GOG, y avisa cuando aparece uno nuevo.
+Web que reúne los juegos de pago que están **gratis por tiempo limitado** en Steam, Epic Games Store y GOG, y avisa cuando aparece uno nuevo. Los juegos de itch.io van en una sección aparte, "Indies", sin avisos.
 
 **Web:** https://gamefree.store · **Canal de Telegram:** https://t.me/gamefreeco
 
@@ -35,7 +35,7 @@ flowchart LR
     W --> V[Visitante]
 ```
 
-1. **El recolector** pide la lista a GamerPower, se queda con Steam, Epic y GOG, y limpia nombres, precios y fechas.
+1. **El recolector** pide la lista a GamerPower, se queda con Steam, Epic, GOG e itch.io, y limpia nombres, precios y fechas. En itch.io comprueba además que el juego siga con un 100 % de rebaja y toma de ahí la fecha de fin.
 2. **La base de datos** inserta o actualiza cada juego por su identificador, así no hay duplicados.
 3. **La web** consulta la base desde el servidor y guarda la respuesta hasta 15 minutos.
 
@@ -89,7 +89,7 @@ Abre http://localhost:3000. Los datos de ejemplo tienen fecha fija, así que los
 
 ## Pruebas
 
-Recolector: 96 pruebas, sin conexión a internet (desarrollado con Python 3.15).
+Recolector: 121 pruebas, sin conexión a internet (desarrollado con Python 3.15).
 
 ```powershell
 cd recolector
@@ -98,7 +98,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-Web: 24 pruebas de los pasos, el sello, el recordatorio, las fechas, el reloj de arena y la limpieza de direcciones para la analítica, además de revisión de código y compilación. Las pruebas requieren Node.js 22.18 o superior.
+Web: 27 pruebas de los pasos, el sello, el recordatorio, las fechas, el reloj de arena y la limpieza de direcciones para la analítica, además de revisión de código y compilación. Las pruebas requieren Node.js 22.18 o superior.
 
 ```powershell
 cd web

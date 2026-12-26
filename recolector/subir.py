@@ -65,3 +65,16 @@ def subir(juegos, url, clave, abrir=urllib.request.urlopen, esperar=time.sleep):
         if intento < INTENTOS:
             esperar(ESPERA_SEGUNDOS)
     raise ErrorRecoleccion(f"No se pudo guardar en Supabase: {fallo}")
+
+
+def leer_paginas(url, clave, abrir=urllib.request.urlopen):
+    """{id: página de la tienda} ya guardadas. Si falla, {}: solo se vuelven a buscar."""
+    peticion = urllib.request.Request(
+        f"{url}/rest/v1/juegos?select=id,url_tienda&url_tienda=not.is.null",
+        headers={"apikey": clave, "User-Agent": USER_AGENT},
+    )
+    try:
+        with abrir(peticion, timeout=30) as respuesta:
+            return {fila["id"]: fila["url_tienda"] for fila in json.loads(respuesta.read())}
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
+        return {}

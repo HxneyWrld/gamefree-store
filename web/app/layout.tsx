@@ -14,7 +14,7 @@ const yaEligio = `try{if(localStorage.getItem("gamefree:analitica"))document.doc
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
   title: "gamefree · Juegos de pago gratis",
-  description: "Juegos de pago gratis por tiempo limitado en Steam, Epic y GOG.",
+  description: "Juegos de pago gratis por tiempo limitado en Steam, Epic, GOG e itch.io.",
 };
 
 // Color de la barra del navegador en el celular

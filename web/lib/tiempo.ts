@@ -44,10 +44,14 @@ export function porcentajeRestante(juego: Juego, ahora: number): number {
 
 export const diaEnColombia = (iso: string) => diaColombia.format(new Date(iso));
 
+// Sin el año, una fecha de dentro de doce meses parecería de esta semana
+export const esLejana = (iso: string, ahora = Date.now()) => Date.parse(iso) - ahora > 300 * 24 * HORA;
+
 // "26 de diciembre, 18:59": igual que en el aviso de Telegram
-export function fechaColombia(iso: string): string {
+export function fechaColombia(iso: string, ahora = Date.now()): string {
   const fecha = new Date(iso);
-  return `${diaColombia.format(fecha)}, ${horaColombia.format(fecha)}`;
+  const anio = esLejana(iso, ahora) ? ` de ${fecha.toLocaleDateString("es-CO", { ...enColombia, year: "numeric" })}` : "";
+  return `${diaColombia.format(fecha)}${anio}, ${horaColombia.format(fecha)}`;
 }
 
 // Granos que quedan arriba en el reloj de arena, con la misma escala de 14 días

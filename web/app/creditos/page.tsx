@@ -17,13 +17,14 @@ export default function Creditos() {
         <a href="https://www.gamerpower.com" target="_blank" rel="noopener">
           GamerPower.com
         </a>
-        . Los pasos en español son una traducción hecha por gamefree.
+        . Los pasos en español son una traducción hecha por gamefree. En los juegos de itch.io, la fecha
+        de fin se confirma con su propia página.
       </p>
 
       <h2>Marcas y portadas</h2>
       <p>
         Los nombres de los juegos y sus portadas son de sus desarrolladores y editores. Steam es una marca de Valve;
-        Epic Games Store, de Epic Games; GOG, de CD PROJEKT, y Telegram, de Telegram. gamefree no está afiliado a
+        Epic Games Store, de Epic Games; GOG, de CD PROJEKT; itch.io, de itch corp, y Telegram, de Telegram. gamefree no está afiliado a
         ninguno de ellos ni a GamerPower.
       </p>
 

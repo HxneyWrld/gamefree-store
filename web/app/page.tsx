@@ -7,7 +7,7 @@ import { obtenerJuegos } from "@/lib/juegos";
 export const revalidate = 900;
 
 const title = "gamefree · Juegos de pago gratis";
-const description = "Juegos de pago gratis por tiempo limitado en Steam, Epic y GOG.";
+const description = "Juegos de pago gratis por tiempo limitado en Steam, Epic, GOG e itch.io.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },

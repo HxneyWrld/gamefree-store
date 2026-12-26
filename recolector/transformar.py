@@ -5,9 +5,11 @@ from datetime import datetime, timezone
 
 PREFIJO_SEGURO = "https://www.gamerpower.com/"
 # Nombre de la plataforma en GamerPower -> tienda en GameFree
-TIENDAS = {"Epic Games Store": "Epic", "Steam": "Steam", "GOG": "GOG"}
+# El orden importa: un juego que esté en varias cuenta para la primera.
+# IndieGala queda fuera a propósito: son regalos sin fecha, varios de hace meses.
+TIENDAS = {"Epic Games Store": "Epic", "Steam": "Steam", "GOG": "GOG", "Itch.io": "Itch.io"}
 ETIQUETAS_TITULO = re.compile(
-    r"\s*\((?:epic games|epic games store|epic|steam|gog|mobile|android|ios|pc)\)\s*$",
+    r"\s*\((?:epic games|epic games store|epic|steam|gog|itch\.io|itchio|mobile|android|ios|pc)\)\s*$",
     re.IGNORECASE,
 )
 

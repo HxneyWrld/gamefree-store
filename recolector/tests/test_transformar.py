@@ -53,7 +53,7 @@ def test_tiendas(plataformas, tienda):
 
 
 def test_descarta_otras_tiendas_y_vencidos():
-    crudos = [juego(platforms="PC, Itch.io"), juego(status="Expired")]
+    crudos = [juego(platforms="PC, DRM-Free"), juego(status="Expired")]
     assert transformar(crudos, AHORA) == []
 
 

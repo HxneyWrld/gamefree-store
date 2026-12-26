@@ -9,7 +9,7 @@ export default function PieDePagina() {
       <div className="ancho">
         <p>
           <strong>gamefree</strong> reúne juegos de pago que están gratis por tiempo limitado en Steam, Epic Games
-          Store y GOG.
+          Store, GOG e itch.io.
         </p>
         <nav aria-label="Pie de página">
           <ul>

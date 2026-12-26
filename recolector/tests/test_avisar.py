@@ -144,3 +144,14 @@ def test_un_fallo_de_telegram_no_impide_guardar(tmp_path, capsys, error):
     assert codigo == 1
     assert salida.exists() and len(guardados) == 1
     assert TOKEN not in capsys.readouterr().err
+
+
+def test_los_indies_no_se_avisan():
+    consultas = []
+
+    def abrir(peticion, timeout):
+        consultas.append(urllib.parse.unquote_plus(peticion.full_url))
+        return Respuesta(b"[]")
+
+    assert avisar(URL, "c", TOKEN, "@canal", abrir=abrir) == 0
+    assert "tienda=in.(Steam,Epic,GOG)" in consultas[0]

@@ -24,3 +24,9 @@ test("sin confirmar con la tienda, el tiempo se presenta como aproximado", () =>
   assert.equal(textoRestante({ ...juego, finVerificado: true } as never, ahora), "Quedan 2 d 5 h");
   assert.equal(textoRestante(juego as never, ahora), "Aprox. 2 d 5 h");
 });
+
+test("una fecha a casi un año lleva el año", () => {
+  const ahora = Date.parse("2026-12-26T12:00:00Z");
+  assert.match(fechaColombia("2027-12-31T13:08:00Z", ahora), /2027/);
+  assert.doesNotMatch(fechaColombia("2027-01-05T18:00:00Z", ahora), /2027/);
+});

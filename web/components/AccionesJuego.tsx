@@ -1,7 +1,7 @@
 "use client";
 
 // Lo que depende del visitante: la hora, lo que ya reclamó y el recordatorio
-import type { Juego } from "@/lib/juegos";
+import { esIndie, type Juego } from "@/lib/juegos";
 import { useReclamados } from "@/lib/reclamados";
 import { crearEvento, enlaceGoogle } from "@/lib/recordatorio";
 import { useAhora } from "@/lib/reloj";
@@ -51,7 +51,10 @@ export default function AccionesJuego({ juego }: { juego: Juego }) {
           <a href={`/juego/${juego.id}/recordatorio.ics`}>Otro calendario (.ics)</a>
         </p>
       )}
-      <EnlaceTelegram lugar="ficha" className="linea-telegram">Avisos de juegos nuevos por Telegram</EnlaceTelegram>
+      {/* los indies no se avisan por el canal */}
+      {!esIndie(juego) && (
+        <EnlaceTelegram lugar="ficha" className="linea-telegram">Avisos de juegos nuevos por Telegram</EnlaceTelegram>
+      )}
     </div>
   );
 }

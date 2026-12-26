@@ -20,6 +20,8 @@ from subir import ARCHIVO_ENV, leer_env
 
 VARIABLES = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
 SITIO = "https://gamefree.store"
+# Los indies no se avisan, tampoco la primera vez que entran
+TIENDAS_CON_AVISO = "in.(Steam,Epic,GOG)"
 PAUSA_SEGUNDOS = 3  # Telegram admite unos 20 mensajes por minuto en un canal
 # Colombia va 5 horas detrás de UTC todo el año (no cambia de horario)
 COLOMBIA = timezone(timedelta(hours=-5))
@@ -114,6 +116,7 @@ def avisar(url, clave, token, canal, abrir=urllib.request.urlopen, esperar=time.
     pendientes = _base(url, clave, abrir, "GET", {
         "select": "id,nombre,tienda,solo_movil,fin,estado_fin,fin_verificada",
         "avisado_en": "is.null",
+        "tienda": TIENDAS_CON_AVISO,
         "retirado_en": "is.null",
         "or": f"(fin.is.null,fin.gt.{ahora})",
         "order": "id",

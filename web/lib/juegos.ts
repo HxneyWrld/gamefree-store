@@ -1,5 +1,7 @@
+// Las de la lista principal. Itch.io va aparte, en "Indies"
 export const TIENDAS = ["Steam", "Epic", "GOG"] as const;
-export type Tienda = (typeof TIENDAS)[number];
+export type Tienda = (typeof TIENDAS)[number] | "Itch.io";
+export const esIndie = (juego: { tienda: Tienda }) => juego.tienda === "Itch.io";
 
 export type Juego = {
   id: number;
@@ -147,6 +149,34 @@ const MUESTRA: Juego[] = [
     enlace: "https://www.gamerpower.com/open/dwarven-realms-steam-key-giveaway",
     descripcion: "Claim free Steam keys for Dwarven Realms! Dwarven Realms is a 3D action-packed ARPG with epic powers and endless possibilities. Please note this Steam Key giveaway requires 10 ARP (Arena Reward Points) to claim a key. Fortunately, you can earn ARP daily for free.",
     instrucciones: "1. Log in to your free Alienware account and click the button to unlock your key (10 ARP required).\n2. Launch the Steam client and click the Games menu option.\n3. Choose \"activate a Product on Steam\" to redeem your Steam key.",
+  },
+  {
+    id: 3553,
+    nombre: "Sleep Demon",
+    tienda: "Itch.io",
+    antes: 1.99,
+    inicio: "2026-12-23T12:00:00Z",
+    fin: "2027-01-01T21:14:00Z",
+    finVerificado: true,
+    estadoFin: "con_fecha",
+    portada: null,
+    enlace: "https://www.gamerpower.com/open/sleep-demon-itchio-giveaway",
+    descripcion: null,
+    instrucciones: "1. Click the button to visit the giveaway page.\n2. Sign in to your itch.io account.\n3. Then click Download / Claim to add the game to your library for free.",
+  },
+  {
+    id: 3914,
+    nombre: "Labyrinthine Dreams",
+    tienda: "Itch.io",
+    antes: 5,
+    inicio: "2026-12-23T12:00:00Z",
+    fin: "2027-01-05T18:00:00Z",
+    finVerificado: true,
+    estadoFin: "con_fecha",
+    portada: null,
+    enlace: "https://www.gamerpower.com/open/labyrinthine-dreams-itch-io-giveaway",
+    descripcion: null,
+    instrucciones: "1. Click the button to visit the giveaway page.\n2. Sign in to your itch.io account.\n3. Then click Download / Claim to add the game to your library for free.",
   },
 ];
 

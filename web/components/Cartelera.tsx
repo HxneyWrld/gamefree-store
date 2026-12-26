@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { TIENDAS, type Juego } from "@/lib/juegos";
+import { esIndie, TIENDAS, type Juego } from "@/lib/juegos";
 import { useReclamados } from "@/lib/reclamados";
 import { useAhora } from "@/lib/reloj";
 import { useConTransicion } from "@/lib/transicion";
@@ -44,27 +44,46 @@ export function CarteleraVista({
   // El último marcado mientras se ocultan, para poder deshacer
   const [oculto, setOculto] = useState<Juego | null>(null);
 
-  const tienda = TIENDAS.find((t) => t === filtroTienda) ?? "";
+  // "Indies" no es una tienda: deja solo la sección de abajo
+  const tienda = [...TIENDAS, "Indies" as const].find((t) => t === filtroTienda) ?? "";
   const texto = normalizar(busqueda ?? "");
 
   const todos = vigentes(juegos, ahora);
   const marcados = todos.filter((j) => reclamados.ids.has(j.id)).length;
   const disponibles = reclamados.ocultar ? todos.filter((j) => !reclamados.ids.has(j.id)) : todos;
-  const destacado = disponibles.find((j) => j.fin);
-  const visibles = disponibles.filter(
-    (j) => (!tienda || j.tienda === tienda) && normalizar(j.nombre).includes(texto),
-  );
+  // Los indies no entran al destacado
+  const principales = disponibles.filter((j) => !esIndie(j));
+  const destacado = principales.find((j) => j.fin);
+  const coincide = (j: Juego) => normalizar(j.nombre).includes(texto);
+  const visibles = principales.filter((j) => (!tienda || j.tienda === tienda) && coincide(j));
+  const indies = !tienda || tienda === "Indies" ? disponibles.filter((j) => esIndie(j) && coincide(j)) : [];
+  const total = visibles.length + indies.length;
   // Sin filtro ni búsqueda, el destacado ya está arriba y no se repite
   const enRejilla = !tienda && !texto ? visibles.filter((j) => j !== destacado) : visibles;
-  const sinTarjetas = visibles.length > 0 ? "" : todos.length === 0 ? "vacio" : disponibles.length === 0 ? "todo" : "filtros";
+  const sinTarjetas = total > 0 ? "" : todos.length === 0 ? "vacio" : disponibles.length === 0 ? "todo" : "filtros";
 
   // Qué juegos se ven, sin la hora: así solo se anima cuando entra, sale o cambia de sitio alguno
-  const [idDestacado, idsRejilla, motivo] = JSON.parse(
-    useConTransicion(JSON.stringify([destacado?.id ?? null, enRejilla.map((j) => j.id), sinTarjetas]), reloj > 0),
-  ) as [number | null, number[], string];
+  const ids = (lista: Juego[]) => lista.map((j) => j.id);
+  const [idDestacado, idsRejilla, idsIndies, motivo] = JSON.parse(
+    useConTransicion(JSON.stringify([destacado?.id ?? null, ids(enRejilla), ids(indies), sinTarjetas]), reloj > 0),
+  ) as [number | null, number[], number[], string];
   const porId = new Map(juegos.map((j) => [j.id, j]));
   const arriba = idDestacado === null ? undefined : porId.get(idDestacado);
-  const tarjetas = idsRejilla.flatMap((id) => porId.get(id) ?? []);
+  const juegosDe = (lista: number[]) => lista.flatMap((id) => porId.get(id) ?? []);
+
+  const rejilla = (lista: number[]) => (
+    <div className="rejilla">
+      {juegosDe(lista).map((juego) => (
+        <TarjetaJuego
+          key={juego.id}
+          juego={juego}
+          ahora={ahora}
+          reclamado={reclamados.ids.has(juego.id)}
+          alAlternar={() => alternar(juego)}
+        />
+      ))}
+    </div>
+  );
 
   function quitarFiltros() {
     cambiarParametro("tienda", "");
@@ -124,21 +143,11 @@ export function CarteleraVista({
           </p>
         )}
         <p className="solo-lector" role="status">
-          {visibles.length === 1 ? "1 juego" : `${visibles.length} juegos`}
+          {total === 1 ? "1 juego" : `${total} juegos`}
         </p>
 
         {!motivo ? (
-          <div className="rejilla">
-            {tarjetas.map((juego) => (
-              <TarjetaJuego
-                key={juego.id}
-                juego={juego}
-                ahora={ahora}
-                reclamado={reclamados.ids.has(juego.id)}
-                alAlternar={() => alternar(juego)}
-              />
-            ))}
-          </div>
+          rejilla(idsRejilla)
         ) : motivo === "todo" ? (
           <Aviso
             titulo="Ya reclamaste todo"
@@ -157,6 +166,16 @@ export function CarteleraVista({
           <Aviso titulo="Hoy no hay juegos gratis" mensaje="Vuelve pronto: la lista cambia seguido." />
         )}
       </section>
+
+      {idsIndies.length > 0 && (
+        <section id="indies" aria-labelledby="titulo-indies">
+          <div className="cabecera-indies">
+            <h2 id="titulo-indies">Indies</h2>
+            <p className="dato">Juegos de estudios independientes en itch.io.</p>
+          </div>
+          {rejilla(idsIndies)}
+        </section>
+      )}
     </>
   );
 }

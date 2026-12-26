@@ -63,6 +63,7 @@ nav a:hover { color: var(--texto); }
 .boton:hover { filter: brightness(1.12); }
 
 /* 4. Filtros y cuadrícula */
+@media (max-width: 599px) { .filtros { gap: 6px !important; } .filtros button { padding-inline: 11px !important; } }
 h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 40px 0 14px; }
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .filtros button { padding: 7px 16px; border: 1px solid var(--linea); border-radius: 99px; background: none; color: var(--texto); font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; }
@@ -164,6 +165,9 @@ footer nav a { color: var(--texto); text-decoration: underline; }
 html[data-cookies] .cookies:not(.reabierto) { display: none; }
 .canal { view-transition-name: canal; }
 .cabecera-lista { view-transition-name: cabecera-lista; }
+.cabecera-indies { view-transition-name: cabecera-indies; }
+.cabecera-indies p { margin-bottom: 18px; }
+.cabecera-indies h2 { margin-bottom: 4px; }
 ::view-transition { pointer-events: none; } /* mientras dura, la página sigue respondiendo */
 /* Lo que no tiene nombre cambia al instante, sin fundido de toda la pantalla */
 ::view-transition-old(root) { display: none; }

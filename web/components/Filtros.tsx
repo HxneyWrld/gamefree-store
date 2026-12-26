@@ -4,7 +4,7 @@ import { cambiarParametro } from "@/lib/url";
 export default function Filtros({ elegida }: { elegida: string }) {
   return (
     <div className="filtros" role="group" aria-label="Filtrar por tienda">
-      {["", ...TIENDAS].map((tienda) => (
+      {["", ...TIENDAS, "Indies"].map((tienda) => (
         <button
           key={tienda}
           type="button"

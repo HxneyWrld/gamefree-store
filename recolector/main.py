@@ -1,4 +1,4 @@
-"""Punto de entrada: pide, limpia, sube a Supabase, guarda una copia y avisa. Uso: python main.py"""
+"""Punto de entrada: pide, limpia, revisa, sube a Supabase, guarda una copia y avisa. Uso: python main.py"""
 
 import json
 import os
@@ -8,8 +8,9 @@ from pathlib import Path
 
 from avisar import ErrorAviso, avisar, leer_telegram
 from epic import confirmar, descargar_promociones
+from itch import TIENDA as INDIE, revisar as revisar_indies
 from obtener import ErrorRecoleccion, descargar
-from subir import leer_config, subir
+from subir import leer_config, leer_paginas, subir
 from transformar import transformar
 
 SALIDA = Path(__file__).parent / "salida" / "juegos.json"
@@ -28,15 +29,18 @@ def confirmar_fechas(juegos):
     print(f"Fechas confirmadas con Epic: {total}")
 
 
-def ejecutar(descargar=descargar, salida=SALIDA, enviar=None, anunciar=None, verificar=None):
+def ejecutar(descargar=descargar, salida=SALIDA, enviar=None, anunciar=None, verificar=None, revisar=None):
     """Devuelve 0 si todo salió bien y 1 si algo falló. Si no guarda, el archivo anterior queda igual."""
     try:
         crudos = descargar()
         juegos = transformar(crudos, datetime.now(timezone.utc))
-        if not juegos:
+        # Los indies solos no bastan: se marcarían como retirados todos los de las otras tiendas
+        if all(juego["tienda"] == INDIE for juego in juegos):
             raise ErrorRecoleccion("No llegó ningún juego de Steam, Epic ni GOG")
         if verificar:
             juegos = verificar_sin_riesgo(verificar, juegos)
+        if revisar:
+            juegos = revisar(juegos)
         if enviar:
             enviar(juegos)
         guardar(juegos, salida)
@@ -93,9 +97,17 @@ def principal():
         return 1
     if not config:
         print("Sin claves de Supabase: solo se guarda el archivo local.")
-        return ejecutar(verificar=confirmar_fechas)
+        return ejecutar(verificar=confirmar_fechas, revisar=revisar_itch())
     return ejecutar(enviar=lambda juegos: subir(juegos, *config), anunciar=preparar_avisos(config),
-                    verificar=confirmar_fechas)
+                    verificar=confirmar_fechas, revisar=revisar_itch(config))
+
+
+def revisar_itch(config=None):
+    def revisar(juegos):
+        conocidas = leer_paginas(*config) if config else {}
+        return revisar_indies(juegos, datetime.now(timezone.utc), conocidas)
+
+    return revisar
 
 
 if __name__ == "__main__":
