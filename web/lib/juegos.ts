@@ -8,6 +8,7 @@ export type Juego = {
   antes: number | null; // precio anterior en dólares
   inicio: string | null; // cuándo empezó la promoción
   fin: string | null; // solo si estadoFin es "con_fecha"
+  finVerificado?: boolean; // confirmada con la tienda; si no, es aproximada
   estadoFin: "con_fecha" | "sin_limite" | "desconocida";
   portada: string | null;
   enlace: string;
@@ -30,6 +31,7 @@ type Fila = {
   precio_anterior: number | null;
   inicio: string | null;
   fin: string | null;
+  fin_verificada: boolean;
   estado_fin: Juego["estadoFin"];
   url_imagen: string | null;
   enlace: string;
@@ -38,7 +40,7 @@ type Fila = {
   instrucciones: string | null;
 };
 
-const COLUMNAS = "id,descripcion,instrucciones,nombre,tienda,solo_movil,precio_anterior,inicio,fin,estado_fin,url_imagen,enlace,recolectado_en";
+const COLUMNAS = "id,descripcion,instrucciones,nombre,tienda,solo_movil,precio_anterior,inicio,fin,fin_verificada,estado_fin,url_imagen,enlace,recolectado_en";
 
 // Datos de ejemplo para trabajar sin Supabase (muestra de GamerPower del 25/12/2026)
 const MUESTRA: Juego[] = [
@@ -185,6 +187,7 @@ export async function obtenerJuegos(): Promise<Lista> {
       antes: f.precio_anterior,
       inicio: f.inicio,
       fin: f.fin,
+      finVerificado: f.fin_verificada,
       estadoFin: f.estado_fin,
       portada: f.url_imagen,
       enlace: f.enlace,

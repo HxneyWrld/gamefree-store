@@ -49,7 +49,11 @@ def redactar(juego):
     fin = juego.get("fin")
     if fin:
         f = datetime.fromisoformat(fin).astimezone(COLOMBIA)
-        plazo = f"Hasta el {f.day} de {MESES[f.month - 1]}, {f:%H:%M} (hora de Colombia)"
+        dia = f"{f.day} de {MESES[f.month - 1]}"
+        if juego.get("fin_verificada"):
+            plazo = f"Hasta el {dia}, {f:%H:%M} (hora de Colombia)"
+        else:
+            plazo = f"Termina alrededor del {dia} (fecha aproximada): reclámalo cuanto antes"
     elif juego.get("estado_fin") == "desconocida":
         plazo = "Fecha por confirmar"
     else:
@@ -108,7 +112,7 @@ def avisar(url, clave, token, canal, abrir=urllib.request.urlopen, esperar=time.
     """Envía los avisos pendientes de juegos vigentes. Devuelve cuántos envió."""
     ahora = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     pendientes = _base(url, clave, abrir, "GET", {
-        "select": "id,nombre,tienda,solo_movil,fin,estado_fin",
+        "select": "id,nombre,tienda,solo_movil,fin,estado_fin,fin_verificada",
         "avisado_en": "is.null",
         "retirado_en": "is.null",
         "or": f"(fin.is.null,fin.gt.{ahora})",

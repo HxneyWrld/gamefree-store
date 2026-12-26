@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from avisar import ErrorAviso, avisar, leer_telegram
+from epic import confirmar, descargar_promociones
 from obtener import ErrorRecoleccion, descargar
 from subir import leer_config, subir
 from transformar import transformar
@@ -22,13 +23,20 @@ def guardar(juegos, salida):
     os.replace(temporal, salida)
 
 
-def ejecutar(descargar=descargar, salida=SALIDA, enviar=None, anunciar=None):
+def confirmar_fechas(juegos):
+    total = confirmar(juegos, descargar_promociones(), datetime.now(timezone.utc))
+    print(f"Fechas confirmadas con Epic: {total}")
+
+
+def ejecutar(descargar=descargar, salida=SALIDA, enviar=None, anunciar=None, verificar=None):
     """Devuelve 0 si todo salió bien y 1 si algo falló. Si no guarda, el archivo anterior queda igual."""
     try:
         crudos = descargar()
         juegos = transformar(crudos, datetime.now(timezone.utc))
         if not juegos:
             raise ErrorRecoleccion("No llegó ningún juego de Steam, Epic ni GOG")
+        if verificar:
+            juegos = verificar_sin_riesgo(verificar, juegos)
         if enviar:
             enviar(juegos)
         guardar(juegos, salida)
@@ -47,6 +55,17 @@ def ejecutar(descargar=descargar, salida=SALIDA, enviar=None, anunciar=None):
             print(f"ERROR en los avisos (los juegos sí se guardaron): {detalle}", file=sys.stderr)
             return 1
     return 0
+
+
+def verificar_sin_riesgo(verificar, juegos):
+    """Trabaja sobre una copia: si algo falla, los juegos siguen como llegaron, sin confirmar."""
+    copia = [{**juego, "fin_verificada": False} for juego in juegos]
+    try:
+        verificar(copia)
+        return copia
+    except Exception as error:
+        print(f"AVISO: no se confirmaron las fechas con Epic ({type(error).__name__})", file=sys.stderr)
+        return [{**juego, "fin_verificada": False} for juego in juegos]
 
 
 def preparar_avisos(config):
@@ -74,8 +93,9 @@ def principal():
         return 1
     if not config:
         print("Sin claves de Supabase: solo se guarda el archivo local.")
-        return ejecutar()
-    return ejecutar(enviar=lambda juegos: subir(juegos, *config), anunciar=preparar_avisos(config))
+        return ejecutar(verificar=confirmar_fechas)
+    return ejecutar(enviar=lambda juegos: subir(juegos, *config), anunciar=preparar_avisos(config),
+                    verificar=confirmar_fechas)
 
 
 if __name__ == "__main__":

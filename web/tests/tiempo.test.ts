@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fechaColombia, granosArriba } from "../lib/tiempo.ts";
+import { fechaColombia, granosArriba, textoRestante } from "../lib/tiempo.ts";
 
 test("la fecha límite sale en hora de Colombia", () => {
   assert.equal(fechaColombia("2026-12-26T23:59:00Z"), "26 de diciembre, 18:59");
@@ -16,4 +16,11 @@ test("la arena sigue el tiempo que queda: llena desde 14 días y nunca vacía", 
   assert.equal(en(30 * 24), 9);
   assert.equal(en(7 * 24), 5);
   assert.equal(en(1), 1);
+});
+
+test("sin confirmar con la tienda, el tiempo se presenta como aproximado", () => {
+  const ahora = Date.parse("2026-12-01T00:00:00Z");
+  const juego = { fin: "2026-12-03T05:00:00Z" };
+  assert.equal(textoRestante({ ...juego, finVerificado: true } as never, ahora), "Quedan 2 d 5 h");
+  assert.equal(textoRestante(juego as never, ahora), "Aprox. 2 d 5 h");
 });

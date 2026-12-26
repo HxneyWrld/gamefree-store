@@ -5,25 +5,28 @@ const DURACION = 30 * 60 * 1000;
 
 export type Evento = { id: number; titulo: string; detalle: string; inicio: number; fin: number };
 
-// Un día antes del vencimiento; si queda menos, en 10 minutos. Sin fecha o vencido: null
-export function cuandoRecordar(vence: string | null, ahora: number): number | null {
+// Un día antes del vencimiento (dos si la fecha es aproximada); si queda menos, en 10 minutos.
+// Sin fecha o vencido: null
+export function cuandoRecordar(vence: string | null, ahora: number, dias = 1): number | null {
   const final = vence ? Date.parse(vence) : NaN;
   if (!(final > ahora)) return null;
   // nunca después de que venza
-  return Math.min(final, Math.max(final - DIA, ahora + MARGEN));
+  return Math.min(final, Math.max(final - dias * DIA, ahora + MARGEN));
 }
 
 export function crearEvento(
-  juego: { id: number; nombre: string; tienda: string; fin: string | null },
+  juego: { id: number; nombre: string; tienda: string; fin: string | null; finVerificado?: boolean },
   pagina: string,
   ahora: number,
 ): Evento | null {
-  const inicio = cuandoRecordar(juego.fin, ahora);
+  const inicio = cuandoRecordar(juego.fin, ahora, juego.finVerificado ? 1 : 2);
   if (inicio === null) return null;
   return {
     id: juego.id,
     titulo: `Reclama ${juego.nombre} gratis (${juego.tienda})`,
-    detalle: `La oferta termina pronto. ${pagina}`,
+    detalle: juego.finVerificado
+      ? `La oferta termina pronto. ${pagina}`
+      : `La fecha de fin es aproximada: reclámalo cuanto antes. ${pagina}`,
     inicio,
     fin: inicio + DURACION,
   };

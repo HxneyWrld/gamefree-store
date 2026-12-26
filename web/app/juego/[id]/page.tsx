@@ -8,7 +8,7 @@ import Sello from "@/components/Sello";
 import { obtenerJuego, type Juego } from "@/lib/juegos";
 import { armarPasos } from "@/lib/pasos";
 import { SITIO } from "@/lib/sitio";
-import { fechaColombia } from "@/lib/tiempo";
+import { diaEnColombia, fechaColombia } from "@/lib/tiempo";
 
 export const revalidate = 900;
 
@@ -20,7 +20,8 @@ export function generateStaticParams() {
 const precio = new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD" });
 
 function plazo(juego: Juego) {
-  if (juego.fin) return `Hasta el ${fechaColombia(juego.fin)} (hora de Colombia)`;
+  if (juego.fin && juego.finVerificado) return `Hasta el ${fechaColombia(juego.fin)} (hora de Colombia)`;
+  if (juego.fin) return `Termina alrededor del ${diaEnColombia(juego.fin)} (fecha aproximada)`;
   return juego.estadoFin === "desconocida" ? "Fecha por confirmar" : "Sin fecha límite";
 }
 
@@ -60,7 +61,7 @@ function datosEstructurados(juego: Juego) {
       url,
       availability: "https://schema.org/InStock",
       seller: { "@type": "Organization", name: juego.tienda },
-      ...(juego.fin && { priceValidUntil: juego.fin }),
+      ...(juego.fin && juego.finVerificado && { priceValidUntil: juego.fin }),
     },
   };
   // "<" escapado: un texto de la fuente no puede cerrar la etiqueta <script>
@@ -86,7 +87,7 @@ export default async function Ficha({ params }: PageProps<"/juego/[id]">) {
             {juego.tienda}
             {juego.antes !== null && ` · Antes ${precio.format(juego.antes)}`}
           </p>
-          <p className="dato">{juego.fin ? <Plazo fin={juego.fin} enColombia={plazo(juego)} /> : plazo(juego)}</p>
+          <p className="dato">{juego.fin && juego.finVerificado ? <Plazo fin={juego.fin} enColombia={plazo(juego)} /> : plazo(juego)}</p>
           <Sello sello={pasos.sello} />
           <AccionesJuego juego={juego} />
 

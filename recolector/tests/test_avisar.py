@@ -16,7 +16,7 @@ TOKEN = "123456:token-inventado"
 
 def juego(id, **extra):
     return {"id": id, "nombre": f"Juego {id}", "tienda": "GOG", "solo_movil": False,
-            "fin": "2999-12-28T23:59:00+00:00", "estado_fin": "con_fecha", **extra}
+            "fin": "2999-12-28T23:59:00+00:00", "estado_fin": "con_fecha", "fin_verificada": True, **extra}
 
 
 class Respuesta(io.BytesIO):
@@ -115,6 +115,8 @@ def test_mensaje():
     assert "Sin fecha límite" in redactar(juego(1, fin=None, estado_fin="sin_limite"))
     # De madrugada en UTC todavía es el día anterior en Colombia
     assert "31 de diciembre, 22:00" in redactar(juego(1, fin="3000-01-01T03:00:00+00:00"))
+    aproximado = redactar(juego(1, fin_verificada=False))
+    assert "alrededor del 28 de diciembre" in aproximado and "18:59" not in aproximado
     assert "Fecha por confirmar" in redactar(juego(1, fin=None, estado_fin="desconocida"))
 
 

@@ -27,8 +27,10 @@ export function desglose(juego: Juego, ahora: number) {
 export function textoRestante(juego: Juego, ahora: number): string {
   if (!juego.fin) return juego.estadoFin === "desconocida" ? "Fecha por confirmar" : "Sin fecha límite";
   const { dias, horas, minutos } = desglose(juego, ahora);
-  if (dias > 0) return `Quedan ${dias} d ${horas} h`;
-  return horas > 0 ? `Quedan ${horas} h ${minutos} min` : `Quedan ${minutos} min`;
+  // Sin confirmar con la tienda se dice "Aprox." en vez de "Quedan"
+  const antes = juego.finVerificado ? "Quedan" : "Aprox.";
+  if (dias > 0) return `${antes} ${dias} d ${horas} h`;
+  return horas > 0 ? `${antes} ${horas} h ${minutos} min` : `${antes} ${minutos} min`;
 }
 
 export function venceEnPoco(juego: Juego, ahora: number): boolean {
@@ -39,6 +41,8 @@ export function venceEnPoco(juego: Juego, ahora: number): boolean {
 export function porcentajeRestante(juego: Juego, ahora: number): number {
   return Math.min(100, Math.max(2, ((final(juego) - ahora) / ESCALA_RELOJ) * 100));
 }
+
+export const diaEnColombia = (iso: string) => diaColombia.format(new Date(iso));
 
 // "26 de diciembre, 18:59": igual que en el aviso de Telegram
 export function fechaColombia(iso: string): string {

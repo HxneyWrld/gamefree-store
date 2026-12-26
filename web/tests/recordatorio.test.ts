@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { archivoIcs, crearEvento, cuandoRecordar, enlaceGoogle, fechaCompacta } from "../lib/recordatorio.ts";
 
 const AHORA = Date.parse("2026-12-25T12:00:00Z");
-const juego = { id: 7, nombre: "Uno, dos; tres", tienda: "GOG", fin: "2026-12-30T23:59:00Z" };
+const juego = { id: 7, nombre: "Uno, dos; tres", tienda: "GOG", fin: "2026-12-30T23:59:00Z", finVerificado: true };
 
 test("un día antes del vencimiento", () => {
   assert.equal(cuandoRecordar(juego.fin, AHORA), Date.parse("2026-12-29T23:59:00Z"));
@@ -45,4 +45,10 @@ test("archivo .ics: escapa, dobla líneas largas y usa CRLF", () => {
   assert.ok(unido.includes(`SUMMARY:Reclama Canción ${"ñ".repeat(100)}\\, fin gratis (GOG)`));
   assert.match(unido, /DTSTART:20261229T235900Z/);
   assert.match(unido, /BEGIN:VALARM/);
+});
+
+test("con fecha aproximada avisa dos días antes y lo dice", () => {
+  const e = crearEvento({ ...juego, finVerificado: false }, "https://x", AHORA)!;
+  assert.equal(e.inicio, Date.parse("2026-12-28T23:59:00Z"));
+  assert.match(e.detalle, /aproximada/);
 });
