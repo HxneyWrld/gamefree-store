@@ -25,8 +25,7 @@ a, button, input { touch-action: manipulation; }
 /* 2. Encabezado */
 .encabezado { border-bottom: 1px solid var(--linea); }
 .encabezado .ancho { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 14px; padding-bottom: 14px; }
-.logo { font-weight: 800; font-size: 1.4rem; letter-spacing: -.03em; text-decoration: none; }
-.logo span { color: var(--lima); }
+.logo { display: flex; align-items: center; gap: 8px; }
 nav { display: flex; align-items: center; gap: 18px; font-weight: 600; }
 .proximamente { color: var(--suave); cursor: default; }
 .proximamente small { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--linea); border-radius: 99px; font-size: .7rem; }
