@@ -9,7 +9,7 @@ export default function BloqueTelegram() {
       <p>
         <strong>¿No quieres perderte ninguno?</strong> Te avisamos por Telegram cuando salga un juego gratis.
       </p>
-      <EnlaceTelegram className="boton-canal">Unirme al canal</EnlaceTelegram>
+      <EnlaceTelegram lugar="portada" className="boton-canal">Unirme al canal</EnlaceTelegram>
     </aside>
   );
 }

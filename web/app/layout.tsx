@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
+import Analitica from "@/components/Analitica";
 import Encabezado from "@/components/Encabezado";
 import PieDePagina from "@/components/PieDePagina";
 import { SITIO } from "@/lib/sitio";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Saltar al contenido
         </a>
         <Encabezado />
+        <Analitica />
         <main id="contenido" className="ancho" tabIndex={-1}>
           {children}
         </main>

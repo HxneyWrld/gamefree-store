@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { usaDatosDeEjemplo } from "@/lib/juegos";
 import { CANAL_TELEGRAM } from "@/lib/sitio";
+import Privacidad from "./Privacidad";
 
 export default function PieDePagina() {
   return (
@@ -17,7 +18,13 @@ export default function PieDePagina() {
             </li>
             {CANAL_TELEGRAM && (
               <li>
-                <a href={CANAL_TELEGRAM} target="_blank" rel="noopener">
+                <a
+                  href={CANAL_TELEGRAM}
+                  target="_blank"
+                  rel="noopener"
+                  data-evento="unirme_al_canal"
+                  data-lugar="pie"
+                >
                   Canal de Telegram
                 </a>
               </li>
@@ -30,6 +37,7 @@ export default function PieDePagina() {
         <p>
           <small>Las marcas y portadas son de sus dueños.</small>
         </p>
+        <Privacidad />
         {usaDatosDeEjemplo() && (
           <p>Datos de ejemplo guardados el 25/12/2026; la disponibilidad puede haber cambiado.</p>
         )}

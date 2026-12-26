@@ -25,7 +25,15 @@ export default function AccionesJuego({ juego }: { juego: Juego }) {
         ahora > 0 && juego.fin && <CuentaRegresiva juego={juego} ahora={ahora} />
       )}
       <div className="acciones">
-        <a className="boton" href={juego.enlace} target="_blank" rel="noopener">
+        <a
+          className="boton"
+          href={juego.enlace}
+          target="_blank"
+          rel="noopener"
+          data-evento="ir_a_la_oferta"
+          data-juego={juego.nombre}
+          data-tienda={juego.tienda}
+        >
           Ir a la oferta
         </a>
         <BotonReclamado
@@ -43,7 +51,7 @@ export default function AccionesJuego({ juego }: { juego: Juego }) {
           <a href={`/juego/${juego.id}/recordatorio.ics`}>Otro calendario (.ics)</a>
         </p>
       )}
-      <EnlaceTelegram className="linea-telegram">Avisos de juegos nuevos por Telegram</EnlaceTelegram>
+      <EnlaceTelegram lugar="ficha" className="linea-telegram">Avisos de juegos nuevos por Telegram</EnlaceTelegram>
     </div>
   );
 }

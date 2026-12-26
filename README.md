@@ -87,7 +87,7 @@ Abre http://localhost:3000. Los datos de ejemplo tienen fecha fija, así que los
 
 ## Pruebas
 
-Recolector: 93 pruebas, sin conexión a internet (desarrollado con Python 3.15).
+Recolector: 96 pruebas, sin conexión a internet (desarrollado con Python 3.15).
 
 ```powershell
 cd recolector
@@ -96,7 +96,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-Web: 19 pruebas de los pasos, el sello, el recordatorio, las fechas y el reloj de arena, además de revisión de código y compilación. Las pruebas requieren Node.js 22.18 o superior.
+Web: 24 pruebas de los pasos, el sello, el recordatorio, las fechas, el reloj de arena y la limpieza de direcciones para la analítica, además de revisión de código y compilación. Las pruebas requieren Node.js 22.18 o superior.
 
 ```powershell
 cd web

@@ -17,7 +17,7 @@ export default function Encabezado() {
           <span className="proximamente">
             Ofertas<small>Pronto</small>
           </span>
-          <EnlaceTelegram className="menu-telegram">
+          <EnlaceTelegram lugar="menu" className="menu-telegram">
             <span>
               <span className="largo">Avisos por </span>Telegram
             </span>
