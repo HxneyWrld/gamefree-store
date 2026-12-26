@@ -18,6 +18,7 @@ export type Juego = {
 export type Lista = {
   juegos: Juego[];
   actualizado: string | null; // última recolección; null con los datos de ejemplo
+  generado: number; // cuándo armó el servidor la lista
 };
 
 // Una fila de la tabla `juegos` (ver supabase/esquema.sql)
@@ -163,7 +164,7 @@ export const usaDatosDeEjemplo = () => configuracion() === null;
 
 export async function obtenerJuegos(): Promise<Lista> {
   const config = configuracion();
-  if (!config) return { juegos: MUESTRA, actualizado: null };
+  if (!config) return { juegos: MUESTRA, actualizado: null, generado: Date.now() };
 
   // RLS ya deja fuera los vencidos y los retirados
   const respuesta = await fetch(`${config.url}/rest/v1/juegos?select=${COLUMNAS}`, {
@@ -189,6 +190,7 @@ export async function obtenerJuegos(): Promise<Lista> {
       enlace: f.enlace,
     })),
     actualizado: filas.map((f) => f.recolectado_en).sort().at(-1) ?? null,
+    generado: Date.now(),
   };
 }
 

@@ -19,6 +19,7 @@ Juegos de pago que están **gratis por tiempo limitado** en Steam, Epic Games St
 - Marca en naranja lo que vence en menos de 48 horas.
 - Distingue entre un juego sin fecha límite y uno cuya fecha está por confirmar.
 - Se actualiza sola cada pocas horas.
+- Avisa en un canal de Telegram cuando aparece un juego gratis nuevo, sin repetir avisos.
 
 Las ofertas con descuento todavía no están: aparecen como "Pronto".
 
@@ -29,6 +30,7 @@ flowchart LR
     GP[API de GamerPower] -->|lista de juegos| R[Recolector en Python]
     GA[GitHub Actions<br>cada 3 horas] -.lo ejecuta.-> R
     R -->|guarda con clave secreta| S[(Supabase<br>PostgreSQL)]
+    R -->|avisa los nuevos| T[Canal de Telegram]
     S -->|lee con clave publicable| W[Web en Next.js]
     W --> V[Visitante]
 ```
@@ -57,11 +59,11 @@ Decisiones que vale la pena mencionar:
 
 ```
 web/           La página (Next.js)
-  app/         Página principal, carga, error y estilos
+  app/         Portada, ficha, créditos, errores, SEO y estilos
   components/  Piezas de la pantalla
   lib/         Lectura de datos y cálculos de tiempo
 recolector/    El programa que trae los juegos, y sus pruebas
-supabase/      esquema.sql: tabla, permisos y función de guardado
+supabase/      Tabla, permisos y función de guardado (SQL, en orden)
 .github/       Flujo que ejecuta el recolector
 maqueta/       Diseño previo en HTML
 docs/          Capturas
@@ -85,7 +87,7 @@ Abre http://localhost:3000. Las portadas de ejemplo no están en el repositorio,
 
 ### Con tu propia base de Supabase
 
-1. Crea un proyecto y ejecuta en el SQL Editor `supabase/esquema.sql` y después `supabase/tanda1.sql`.
+1. Crea un proyecto y ejecuta en el SQL Editor `supabase/esquema.sql` después `supabase/tanda1.sql` y por último `supabase/tanda2.sql`.
 2. Copia `web/.env.example` como `web/.env` y `recolector/.env.example` como `recolector/.env`.
 3. Completa las variables. La clave publicable va en la web y la secreta solo en el recolector. Los archivos `.env` no se suben a Git.
 4. Ejecuta el recolector y luego la web:
@@ -97,11 +99,11 @@ python main.py
 
 Sin claves, el recolector solo guarda una copia en `recolector/salida/juegos.json`.
 
-Para la actualización automática, crea en el repositorio los secretos `SUPABASE_URL` y `SUPABASE_SECRET_KEY`.
+Para la actualización automática, crea en el repositorio los secretos `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. Para los avisos, además `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` (el bot debe ser administrador del canal).
 
 ## Pruebas
 
-Recolector (80 pruebas, sin conexión a internet):
+Recolector (93 pruebas, sin conexión a internet):
 
 ```powershell
 cd recolector
@@ -110,7 +112,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-Web (pruebas de los pasos, el sello y el recordatorio; revisión de código y compilación):
+Web (pruebas de los pasos, el sello, el recordatorio y las fechas; revisión de código y compilación):
 
 ```powershell
 cd web

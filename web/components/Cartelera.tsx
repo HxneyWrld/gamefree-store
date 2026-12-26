@@ -9,7 +9,6 @@ import { vigentes } from "@/lib/tiempo";
 import { cambiarParametro } from "@/lib/url";
 import Aviso from "./Aviso";
 import Destacado from "./Destacado";
-import Esqueleto from "./Esqueleto";
 import Filtros from "./Filtros";
 import TarjetaJuego from "./TarjetaJuego";
 
@@ -19,18 +18,32 @@ const normalizar = (t: string) =>
 
 const UN_DIA = 24 * 3600 * 1000;
 
-type Propiedades = { juegos: Juego[]; actualizado: string | null };
+// generado: cuándo armó el servidor la página; sirve de hora hasta saber la del visitante
+type Propiedades = { juegos: Juego[]; actualizado: string | null; generado: number };
 
-export default function Cartelera({ juegos, actualizado }: Propiedades) {
+export default function Cartelera(props: Propiedades) {
   const parametros = useSearchParams();
-  const ahora = useAhora();
+  return (
+    <CarteleraVista {...props} filtroTienda={parametros.get("tienda")} busqueda={parametros.get("q")} />
+  );
+}
+
+// No lee la dirección, así el servidor puede dibujarla con todos los juegos
+export function CarteleraVista({
+  juegos,
+  actualizado,
+  generado,
+  filtroTienda = null,
+  busqueda = null,
+}: Propiedades & { filtroTienda?: string | null; busqueda?: string | null }) {
+  const reloj = useAhora(); // 0 en el servidor y mientras hidrata
+  const ahora = reloj || generado;
   const reclamados = useReclamados();
   // El último marcado mientras se ocultan, para poder deshacer
   const [oculto, setOculto] = useState<Juego | null>(null);
-  if (!ahora) return <Esqueleto />;
 
-  const tienda = TIENDAS.find((t) => t === parametros.get("tienda")) ?? "";
-  const texto = normalizar(parametros.get("q") ?? "");
+  const tienda = TIENDAS.find((t) => t === filtroTienda) ?? "";
+  const texto = normalizar(busqueda ?? "");
 
   const todos = vigentes(juegos, ahora);
   const marcados = todos.filter((j) => reclamados.ids.has(j.id)).length;
@@ -52,7 +65,7 @@ export default function Cartelera({ juegos, actualizado }: Propiedades) {
     reclamados.alternar(juego.id);
   }
 
-  const atrasada = actualizado !== null && ahora - Date.parse(actualizado) > UN_DIA;
+  const atrasada = actualizado !== null && reloj > 0 && reloj - Date.parse(actualizado) > UN_DIA;
 
   return (
     <>

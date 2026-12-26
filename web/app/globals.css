@@ -108,18 +108,20 @@ h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 40px 0 14px; }
 
 /* 5. Estados */
 .atrasada { margin-top: 16px; padding: 10px 14px; border: 1px solid var(--naranja); border-radius: 8px; color: var(--naranja); }
-.bloque-error, .esqueleto { margin-top: 24px; }
+.bloque-error { margin-top: 24px; }
 .aviso { padding: 40px 20px; border: 1px solid var(--linea); border-radius: 12px; text-align: center; }
-.aviso h3 { font-size: 1.2rem; }
+.aviso h1, .aviso h3 { font-size: 1.2rem; }
 .aviso p { color: var(--suave); margin: 6px 0 16px; }
-.silueta { background: var(--panel); border-radius: 8px; animation: latido 1.4s ease-in-out infinite; }
-.silueta.imagen { aspect-ratio: 460 / 215; }
-.silueta.renglon { height: 12px; margin-top: 10px; width: 80%; }
-.silueta.corto { width: 45%; }
-@keyframes latido { 50% { opacity: .45; } }
-@media (prefers-reduced-motion: reduce) { .silueta { animation: none; } }
 
 footer { margin-top: 56px; border-top: 1px solid var(--linea); padding: 20px 0 40px; color: var(--suave); font-size: .85rem; }
+footer strong { color: var(--texto); }
+footer ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0; padding: 0; list-style: none; }
+footer nav a { color: var(--texto); text-decoration: underline; }
+
+/* Páginas de solo texto (créditos) */
+.texto { max-width: 65ch; padding-top: 24px; }
+.texto p { margin-top: 8px; }
+.texto a { color: var(--lima); }
 
 /* 6. Celular y computador */
 @media (max-width: 599px) { .buscar { width: 100%; } }

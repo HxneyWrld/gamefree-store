@@ -7,6 +7,7 @@ export default function ErrorDeCarga({ retry }: { error: unknown; retry: () => v
   return (
     <div role="alert" className="bloque-error">
       <Aviso
+        nivel="h1"
         titulo="No pudimos cargar los juegos"
         mensaje="Revisa tu conexión e inténtalo de nuevo."
         boton="Reintentar"

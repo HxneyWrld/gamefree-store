@@ -1,6 +1,9 @@
 import type { Juego } from "./juegos";
 
 const HORA = 3600 * 1000;
+const enColombia = { timeZone: "America/Bogota" };
+const diaColombia = new Intl.DateTimeFormat("es-CO", { ...enColombia, day: "numeric", month: "long" });
+const horaColombia = new Intl.DateTimeFormat("es-CO", { ...enColombia, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const ESCALA_BARRA = 14 * 24 * HORA; // barra llena = 14 días o más, igual para todos
 
 // Las fechas vienen en UTC; sin fecha cuenta como "no vence"
@@ -35,4 +38,10 @@ export function venceEnPoco(juego: Juego, ahora: number): boolean {
 // Porcentaje de la barra, entre 2 y 100
 export function anchoBarra(juego: Juego, ahora: number): number {
   return Math.min(100, Math.max(2, ((final(juego) - ahora) / ESCALA_BARRA) * 100));
+}
+
+// "26 de diciembre, 18:59": igual que en el aviso de Telegram
+export function fechaColombia(iso: string): string {
+  const fecha = new Date(iso);
+  return `${diaColombia.format(fecha)}, ${horaColombia.format(fecha)}`;
 }

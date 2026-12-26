@@ -7,6 +7,8 @@ import Portada from "@/components/Portada";
 import Sello from "@/components/Sello";
 import { obtenerJuego, type Juego } from "@/lib/juegos";
 import { armarPasos } from "@/lib/pasos";
+import { SITIO } from "@/lib/sitio";
+import { fechaColombia } from "@/lib/tiempo";
 
 export const revalidate = 900;
 
@@ -16,10 +18,9 @@ export function generateStaticParams() {
 }
 
 const precio = new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD" });
-const fecha = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", timeZone: "UTC" });
 
 function plazo(juego: Juego) {
-  if (juego.fin) return `Hasta el ${fecha.format(new Date(juego.fin))} (hora UTC)`;
+  if (juego.fin) return `Hasta el ${fechaColombia(juego.fin)} (hora de Colombia)`;
   return juego.estadoFin === "desconocida" ? "Fecha por confirmar" : "Sin fecha límite";
 }
 
@@ -36,9 +37,34 @@ export async function generateMetadata({ params }: PageProps<"/juego/[id]">): Pr
   return {
     title: `${title} · gamefree`,
     description,
+    alternates: { canonical: `/juego/${juego.id}` },
     openGraph: { title, description, images, url: `/juego/${juego.id}`, siteName: "gamefree", locale: "es_CO", type: "website" },
     twitter: { card: "summary_large_image", title, description, images },
   };
+}
+
+// Datos estructurados (schema.org) para los buscadores
+function datosEstructurados(juego: Juego) {
+  const url = `${SITIO}/juego/${juego.id}`;
+  const datos = {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    name: juego.nombre,
+    url,
+    ...(juego.portada && { image: new URL(juego.portada, SITIO).href }),
+    ...(juego.descripcion && { description: juego.descripcion }),
+    offers: {
+      "@type": "Offer",
+      price: 0,
+      priceCurrency: "USD",
+      url,
+      availability: "https://schema.org/InStock",
+      seller: { "@type": "Organization", name: juego.tienda },
+      ...(juego.fin && { priceValidUntil: juego.fin }),
+    },
+  };
+  // "<" escapado: un texto de la fuente no puede cerrar la etiqueta <script>
+  return JSON.stringify(datos).replace(/</g, "\\u003c");
 }
 
 export default async function Ficha({ params }: PageProps<"/juego/[id]">) {
@@ -51,6 +77,7 @@ export default async function Ficha({ params }: PageProps<"/juego/[id]">) {
       <Link className="volver" href="/">
         ← Todos los juegos gratis
       </Link>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datosEstructurados(juego) }} />
       <article className="ficha">
         <Portada juego={juego} principal />
         <div>
@@ -59,7 +86,7 @@ export default async function Ficha({ params }: PageProps<"/juego/[id]">) {
             {juego.tienda}
             {juego.antes !== null && ` · Antes ${precio.format(juego.antes)}`}
           </p>
-          <p className="dato">{juego.fin ? <Plazo fin={juego.fin} enUtc={plazo(juego)} /> : plazo(juego)}</p>
+          <p className="dato">{juego.fin ? <Plazo fin={juego.fin} enColombia={plazo(juego)} /> : plazo(juego)}</p>
           <Sello sello={pasos.sello} />
           <AccionesJuego juego={juego} />
 

@@ -14,8 +14,8 @@ ARCHIVO_ENV = Path(__file__).parent / ".env"
 VARIABLES = ("SUPABASE_URL", "SUPABASE_SECRET_KEY")
 
 
-def leer_config(archivo=ARCHIVO_ENV, entorno=os.environ):
-    """Devuelve (url, clave), o None si no hay ninguna de las dos configurada."""
+def leer_env(archivo):
+    """Lee las líneas NOMBRE=valor de un .env. Si no existe, devuelve un diccionario vacío."""
     valores = {}
     if archivo.exists():
         # utf-8-sig: el Bloc de notas puede añadir una marca invisible al principio
@@ -23,6 +23,12 @@ def leer_config(archivo=ARCHIVO_ENV, entorno=os.environ):
             nombre, separador, valor = linea.partition("=")
             if separador and not nombre.strip().startswith("#"):
                 valores[nombre.strip()] = valor.strip().strip("\"'")
+    return valores
+
+
+def leer_config(archivo=ARCHIVO_ENV, entorno=os.environ):
+    """Devuelve (url, clave), o None si no hay ninguna de las dos configurada."""
+    valores = leer_env(archivo)
     # strip: un salto de línea pegado con la clave haría fallar la petición mostrándola en el error
     url, clave = ((entorno.get(v) or valores.get(v, "")).strip() for v in VARIABLES)
 
