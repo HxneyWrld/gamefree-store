@@ -1,8 +1,8 @@
 # GameFree
 
-Juegos de pago que están **gratis por tiempo limitado** en Steam, Epic Games Store y GOG.
+Web que reúne los juegos de pago que están **gratis por tiempo limitado** en Steam, Epic Games Store y GOG, y avisa cuando aparece uno nuevo.
 
-**Web publicada:** https://gamefree.store
+**Web:** https://gamefree.store · **Canal de Telegram:** https://t.me/gamefreeco
 
 ![GameFree en computador](docs/capturas/escritorio.jpg)
 
@@ -10,16 +10,15 @@ Juegos de pago que están **gratis por tiempo limitado** en Steam, Epic Games St
 
 ## Qué hace
 
-- Destaca el juego que vence primero, con una cuenta regresiva.
-- Cada juego tiene su ficha, con los pasos para reclamarlo en español y vista previa al compartirla.
-- "Ya lo reclamé": marca y oculta juegos, sin crear cuenta (se guarda en tu navegador).
-- Recordatorio en Google Calendar o en un archivo `.ics`.
-- Avisa si basta con la cuenta de la tienda o si piden registro en otro sitio.
-- Permite filtrar por tienda y buscar por nombre; el filtro queda en la dirección, para compartirlo.
-- Marca en naranja lo que vence en menos de 48 horas.
-- Distingue entre un juego sin fecha límite y uno cuya fecha está por confirmar.
-- Se actualiza sola cada pocas horas.
-- Avisa en un canal de Telegram cuando aparece un juego gratis nuevo, sin repetir avisos.
+- **Destaca el juego que vence primero**, con una cuenta regresiva.
+- **Muestra el tiempo que queda con un reloj de arena** en píxeles en cada tarjeta: naranja si faltan menos de 48 horas y gris si no hay fecha límite. Respeta la opción de reducir movimiento.
+- **Explica cómo reclamar cada juego:** "Ver cómo reclamar" abre su ficha, y desde ahí "Ir a la oferta" pasa por GamerPower.
+- **Traduce los pasos al español** cuando reconoce todas las instrucciones; si no, muestra las originales en inglés.
+- **Indica si piden registro en otro sitio** o si basta la cuenta de la tienda, solo cuando hay certeza.
+- **Avisa por Telegram** cuando sale un juego gratis nuevo, sin repetir avisos.
+- **Recuerda lo que ya reclamaste**, sin crear cuenta (se guarda en tu navegador).
+- **Crea un recordatorio** en Google Calendar o en un archivo `.ics`.
+- **Filtra por tienda y busca por nombre**; el filtro queda en la dirección, para compartirlo.
 
 Las ofertas con descuento todavía no están: aparecen como "Pronto".
 
@@ -36,14 +35,16 @@ flowchart LR
 ```
 
 1. **El recolector** pide la lista a GamerPower, se queda con Steam, Epic y GOG, y limpia nombres, precios y fechas.
-2. **La base de datos** inserta o actualiza cada juego por su identificador, así no hay duplicados. Los que vencen o dejan de aparecer se ocultan.
+2. **La base de datos** inserta o actualiza cada juego por su identificador, así no hay duplicados.
 3. **La web** consulta la base desde el servidor y guarda la respuesta hasta 15 minutos.
 
-Decisiones que vale la pena mencionar:
+## Decisiones técnicas
 
-- **Permisos en la base de datos:** con Row Level Security, la clave de la web solo puede leer. Escribir requiere la clave secreta, que usa únicamente el recolector.
+- **Permisos en la base de datos:** con Row Level Security, la clave de la web solo puede leer los juegos vigentes. Escribir requiere la clave secreta, que usa únicamente el recolector.
 - **Guardado todo o nada:** si una fila falla, no se guarda ninguna.
-- **Ante un fallo:** una respuesta vacía no borra la lista anterior, y la web avisa si los datos tienen más de 24 horas.
+- **Ante un fallo:** una respuesta vacía no borra la lista anterior, un error de Telegram no impide guardar y la web advierte si los datos tienen más de 24 horas.
+- **Avisos sin duplicados:** cada juego se marca antes de enviarlo. La marca solo se quita si es seguro que el mensaje no salió.
+- **Pensada para buscadores:** los juegos llegan en el HTML, con sitemap, vista previa al compartir y datos estructurados.
 
 ## Tecnologías
 
@@ -52,8 +53,10 @@ Decisiones que vale la pena mencionar:
 | Web | Next.js 16, React 19, TypeScript, CSS |
 | Recolector | Python (solo biblioteca estándar) |
 | Base de datos | PostgreSQL en Supabase |
+| Avisos | Bot API de Telegram |
 | Automatización | GitHub Actions |
-| Pruebas | pytest, ESLint |
+| Publicación | Vercel |
+| Pruebas | pytest, `node --test`, ESLint |
 
 ## Organización
 
@@ -61,21 +64,18 @@ Decisiones que vale la pena mencionar:
 web/           La página (Next.js)
   app/         Portada, ficha, créditos, errores, SEO y estilos
   components/  Piezas de la pantalla
-  lib/         Lectura de datos y cálculos de tiempo
-recolector/    El programa que trae los juegos, y sus pruebas
-supabase/      Tabla, permisos y función de guardado (SQL, en orden)
+  lib/         Datos, fechas, pasos en español y recordatorios
+  tests/       Pruebas de la web
+recolector/    El programa que trae los juegos y avisa, con sus pruebas
+supabase/      Tabla, permisos y función de guardado (SQL)
 .github/       Flujo que ejecuta el recolector
-maqueta/       Diseño previo en HTML
+maqueta/       Diseños previos en HTML
 docs/          Capturas
 ```
 
-## Ejecutarlo en local
+## Ejecutar la web en local
 
-Necesitas Node.js 20.9 o superior y Python (desarrollado con 3.15). Los comandos son de PowerShell.
-
-### La web, con datos de ejemplo
-
-No necesita claves ni base de datos.
+Usa datos de ejemplo: no necesita claves ni base de datos. Requiere Node.js 20.9 o superior. Los comandos son de PowerShell.
 
 ```powershell
 cd web
@@ -83,27 +83,11 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Abre http://localhost:3000. Las portadas de ejemplo no están en el repositorio, así que verás un recuadro con el nombre de cada juego.
-
-### Con tu propia base de Supabase
-
-1. Crea un proyecto y ejecuta en el SQL Editor `supabase/esquema.sql` después `supabase/tanda1.sql` y por último `supabase/tanda2.sql`.
-2. Copia `web/.env.example` como `web/.env` y `recolector/.env.example` como `recolector/.env`.
-3. Completa las variables. La clave publicable va en la web y la secreta solo en el recolector. Los archivos `.env` no se suben a Git.
-4. Ejecuta el recolector y luego la web:
-
-```powershell
-cd recolector
-python main.py
-```
-
-Sin claves, el recolector solo guarda una copia en `recolector/salida/juegos.json`.
-
-Para la actualización automática, crea en el repositorio los secretos `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. Para los avisos, además `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` (el bot debe ser administrador del canal).
+Abre http://localhost:3000. Los datos de ejemplo tienen fecha fija, así que los juegos ya vencidos no aparecen. Sus portadas no están en el repositorio: verás un recuadro con el nombre.
 
 ## Pruebas
 
-Recolector (93 pruebas, sin conexión a internet):
+Recolector: 93 pruebas, sin conexión a internet (desarrollado con Python 3.15).
 
 ```powershell
 cd recolector
@@ -112,7 +96,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-Web (pruebas de los pasos, el sello, el recordatorio y las fechas; revisión de código y compilación):
+Web: 19 pruebas de los pasos, el sello, el recordatorio, las fechas y el reloj de arena, además de revisión de código y compilación. Las pruebas requieren Node.js 22.18 o superior.
 
 ```powershell
 cd web
@@ -124,8 +108,8 @@ npm.cmd run build
 ## Limitaciones conocidas
 
 - GamerPower no indica la zona horaria de sus fechas; se interpretan como UTC.
-- El botón "Ver cómo reclamar" lleva a GamerPower, no directamente a la tienda.
+- El enlace "Ir a la oferta" pasa por GamerPower, no va directo a la tienda.
 
 ## Créditos
 
-Los datos y las imágenes de los juegos provienen de [GamerPower.com](https://www.gamerpower.com/). Los nombres, marcas y portadas, incluidas las que aparecen en las capturas, pertenecen a sus respectivos dueños. GameFree no está afiliado a GamerPower ni a las tiendas mencionadas.
+Los datos y las imágenes de los juegos provienen de [GamerPower.com](https://www.gamerpower.com/). Los nombres, marcas y portadas, incluidas las que aparecen en las capturas, pertenecen a sus respectivos dueños. GameFree no está afiliado a GamerPower, a las tiendas mencionadas ni a Telegram.
