@@ -27,7 +27,8 @@ Las ofertas con descuento todavía no están: aparecen como "Pronto".
 ```mermaid
 flowchart LR
     GP[API de GamerPower] -->|lista de juegos| R[Recolector en Python]
-    GA[GitHub Actions<br>cada 3 horas] -.lo ejecuta.-> R
+    C[pg_cron en Supabase<br>cada 3 horas] -.lanza.-> GA[GitHub Actions]
+    GA -.ejecuta.-> R
     R -->|guarda con clave secreta| S[(Supabase<br>PostgreSQL)]
     R -->|avisa los nuevos| T[Canal de Telegram]
     S -->|lee con clave publicable| W[Web en Next.js]
@@ -43,6 +44,7 @@ flowchart LR
 - **Permisos en la base de datos:** con Row Level Security, la clave de la web solo puede leer los juegos vigentes. Escribir requiere la clave secreta, que usa únicamente el recolector.
 - **Guardado todo o nada:** si una fila falla, no se guarda ninguna.
 - **Ante un fallo:** una respuesta vacía no borra la lista anterior, un error de Telegram no impide guardar y la web advierte si los datos tienen más de 24 horas.
+- **Reloj propio:** el programador de GitHub Actions se atrasaba y omitía turnos, así que `pg_cron` lanza el flujo por la API de GitHub, con un token que solo puede usar Actions en este repositorio y se guarda cifrado en Supabase Vault. El programador de GitHub queda de respaldo.
 - **Avisos sin duplicados:** cada juego se marca antes de enviarlo. La marca solo se quita si es seguro que el mensaje no salió.
 - **Pensada para buscadores:** los juegos llegan en el HTML, con sitemap, vista previa al compartir y datos estructurados.
 
@@ -54,7 +56,7 @@ flowchart LR
 | Recolector | Python (solo biblioteca estándar) |
 | Base de datos | PostgreSQL en Supabase |
 | Avisos | Bot API de Telegram |
-| Automatización | GitHub Actions |
+| Automatización | GitHub Actions, lanzado con `pg_cron` y `pg_net` de Supabase |
 | Publicación | Vercel |
 | Pruebas | pytest, `node --test`, ESLint |
 
@@ -67,7 +69,7 @@ web/           La página (Next.js)
   lib/         Datos, fechas, pasos en español y recordatorios
   tests/       Pruebas de la web
 recolector/    El programa que trae los juegos y avisa, con sus pruebas
-supabase/      Tabla, permisos y función de guardado (SQL)
+supabase/      Tabla, permisos, función de guardado y reloj del recolector (SQL)
 .github/       Flujo que ejecuta el recolector
 maqueta/       Diseños previos en HTML
 docs/          Capturas
