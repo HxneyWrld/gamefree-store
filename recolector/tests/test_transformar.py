@@ -38,6 +38,8 @@ def test_juego_normal():
             "url_imagen": "https://www.gamerpower.com/offers/1b/inventada.jpg",
             "enlace": "https://www.gamerpower.com/open/inventado",
             "recolectado_en": "2026-12-25T12:00:00Z",
+            "descripcion": None,
+            "instrucciones": None,
         }
     ]
 
@@ -137,6 +139,19 @@ def test_fecha_en_utc():
 def test_un_dato_raro_no_rompe_a_los_demas(roto):
     resultado = transformar([roto, juego(id=2)], AHORA)
     assert [j["id"] for j in resultado] == [2]
+
+
+def test_guarda_descripcion_e_instrucciones_por_lineas():
+    crudo = juego(description="Un juego  inventado.", instructions="1. Uno\r\n\r\n2. Dos\x00\r\n")
+    resultado = transformar([crudo], AHORA)[0]
+    assert resultado["descripcion"] == "Un juego inventado."
+    assert resultado["instrucciones"] == "1. Uno\n2. Dos"
+
+
+@pytest.mark.parametrize("valor", [None, 5, "", "   \n "])
+def test_textos_raros_quedan_vacios(valor):
+    resultado = transformar([juego(description=valor, instructions=valor)], AHORA)[0]
+    assert resultado["descripcion"] is None and resultado["instrucciones"] is None
 
 
 def test_imagen_de_otro_sitio_queda_vacia():

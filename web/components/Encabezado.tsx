@@ -12,7 +12,7 @@ export default function Encabezado() {
           <Image src="/logo.svg" alt="gamefree" width={118} height={34} />
         </Link>
         <nav aria-label="Secciones">
-          <a href="#gratis">Gratis</a>
+          <Link href="/#gratis">Gratis</Link>
           <span className="proximamente">
             Ofertas<small>Pronto</small>
           </span>

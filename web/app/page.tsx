@@ -11,8 +11,11 @@ export default async function Inicio() {
 
   // Suspense: Cartelera lee la dirección del navegador; mientras tanto, siluetas
   return (
-    <Suspense fallback={<Esqueleto />}>
-      <Cartelera juegos={juegos} actualizado={actualizado} />
-    </Suspense>
+    <>
+      <h1 className="solo-lector">Juegos de pago gratis por tiempo limitado</h1>
+      <Suspense fallback={<Esqueleto />}>
+        <Cartelera juegos={juegos} actualizado={actualizado} />
+      </Suspense>
+    </>
   );
 }

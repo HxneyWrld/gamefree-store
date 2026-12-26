@@ -11,6 +11,10 @@ Juegos de pago que están **gratis por tiempo limitado** en Steam, Epic Games St
 ## Qué hace
 
 - Destaca el juego que vence primero, con una cuenta regresiva.
+- Cada juego tiene su ficha, con los pasos para reclamarlo en español y vista previa al compartirla.
+- "Ya lo reclamé": marca y oculta juegos, sin crear cuenta (se guarda en tu navegador).
+- Recordatorio en Google Calendar o en un archivo `.ics`.
+- Avisa si basta con la cuenta de la tienda o si piden registro en otro sitio.
 - Permite filtrar por tienda y buscar por nombre; el filtro queda en la dirección, para compartirlo.
 - Marca en naranja lo que vence en menos de 48 horas.
 - Distingue entre un juego sin fecha límite y uno cuya fecha está por confirmar.
@@ -81,7 +85,7 @@ Abre http://localhost:3000. Las portadas de ejemplo no están en el repositorio,
 
 ### Con tu propia base de Supabase
 
-1. Crea un proyecto y ejecuta `supabase/esquema.sql` en el SQL Editor.
+1. Crea un proyecto y ejecuta en el SQL Editor `supabase/esquema.sql` y después `supabase/tanda1.sql`.
 2. Copia `web/.env.example` como `web/.env` y `recolector/.env.example` como `recolector/.env`.
 3. Completa las variables. La clave publicable va en la web y la secreta solo en el recolector. Los archivos `.env` no se suben a Git.
 4. Ejecuta el recolector y luego la web:
@@ -97,7 +101,7 @@ Para la actualización automática, crea en el repositorio los secretos `SUPABAS
 
 ## Pruebas
 
-Recolector (75 pruebas, sin conexión a internet):
+Recolector (80 pruebas, sin conexión a internet):
 
 ```powershell
 cd recolector
@@ -106,10 +110,11 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-Web (revisión de código y compilación; todavía no tiene pruebas automáticas):
+Web (pruebas de los pasos, el sello y el recordatorio; revisión de código y compilación):
 
 ```powershell
 cd web
+npm.cmd test
 npm.cmd run lint
 npm.cmd run build
 ```

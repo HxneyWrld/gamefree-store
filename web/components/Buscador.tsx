@@ -1,12 +1,14 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { cambiarParametro } from "@/lib/url";
 
 export default function Buscador() {
   const texto = useSearchParams().get("q") ?? "";
   const campo = useRef<HTMLInputElement>(null);
+  const enPortada = usePathname() === "/";
+  const router = useRouter();
 
   // Si la dirección cambia desde otro lado ("Quitar filtros"), se actualiza el campo
   useEffect(() => {
@@ -15,8 +17,17 @@ export default function Buscador() {
     if (input && (!texto || document.activeElement !== input)) input.value = texto;
   }, [texto]);
 
+  // En la portada filtra al escribir; en una ficha, al pulsar Enter lleva a la portada
   return (
-    <label className="buscar">
+    <form
+      className="buscar"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const valor = campo.current?.value ?? "";
+        if (!enPortada) router.push(`/?q=${encodeURIComponent(valor)}`);
+      }}
+    >
       <input
         ref={campo}
         type="search"
@@ -25,8 +36,10 @@ export default function Buscador() {
         placeholder="Buscar juego…"
         aria-label="Buscar juego"
         defaultValue={texto}
-        onChange={(e) => cambiarParametro("q", e.target.value)}
+        onChange={(e) => {
+          if (enPortada) cambiarParametro("q", e.target.value);
+        }}
       />
-    </label>
+    </form>
   );
 }

@@ -17,6 +17,14 @@ def limpiar_texto(texto):
     return "".join(c for c in " ".join(texto.split()) if c.isprintable())
 
 
+def limpiar_parrafos(texto, maximo=2000):
+    """Conserva los saltos de línea. Vacío o raro -> None."""
+    if not isinstance(texto, str):
+        return None
+    lineas = (limpiar_texto(linea) for linea in texto.splitlines())
+    return "\n".join(linea for linea in lineas if linea)[:maximo] or None
+
+
 def limpiar_nombre(titulo):
     """'Dwarven Realms (Steam) Key Giveaway' -> 'Dwarven Realms'"""
     nombre = re.sub(r"\s*(?:key\s+)?giveaway\s*$", "", limpiar_texto(titulo), flags=re.IGNORECASE)
@@ -111,6 +119,8 @@ def transformar_juego(crudo, recolectado_en):
         "url_imagen": enlace_seguro(crudo.get("image")),
         "enlace": enlace,
         "recolectado_en": recolectado_en,
+        "descripcion": limpiar_parrafos(crudo.get("description")),
+        "instrucciones": limpiar_parrafos(crudo.get("instructions")),
     }
 
 

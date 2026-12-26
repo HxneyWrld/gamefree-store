@@ -1,11 +1,17 @@
+import Link from "next/link";
 import type { Juego } from "@/lib/juegos";
+import { armarPasos } from "@/lib/pasos";
 import { venceEnPoco } from "@/lib/tiempo";
+import BotonReclamado from "./BotonReclamado";
 import CuentaRegresiva from "./CuentaRegresiva";
 import Portada from "./Portada";
+import Sello from "./Sello";
 
 const precio = new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD" });
 
-export default function Destacado({ juego, ahora }: { juego: Juego; ahora: number }) {
+type Propiedades = { juego: Juego; ahora: number; reclamado: boolean; alAlternar: () => void };
+
+export default function Destacado({ juego, ahora, reclamado, alAlternar }: Propiedades) {
   return (
     <section className="destacado" aria-label="Juego que vence antes">
       <Portada key={juego.portada ?? juego.enlace} juego={juego} principal />
@@ -16,10 +22,14 @@ export default function Destacado({ juego, ahora }: { juego: Juego; ahora: numbe
           {juego.tienda}
           {juego.antes !== null && ` · Antes ${precio.format(juego.antes)}`}
         </p>
+        <Sello sello={armarPasos(juego.instrucciones, juego.tienda).sello} />
         <CuentaRegresiva juego={juego} ahora={ahora} />
-        <a className="boton" href={juego.enlace} target="_blank" rel="noopener">
-          Ver cómo reclamar
-        </a>
+        <div className="acciones">
+          <Link className="boton" href={`/juego/${juego.id}`}>
+            Ver cómo reclamar
+          </Link>
+          <BotonReclamado nombre={juego.nombre} reclamado={reclamado} alPulsar={alAlternar} />
+        </div>
       </div>
     </section>
   );
