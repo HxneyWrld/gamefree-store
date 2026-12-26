@@ -8,6 +8,9 @@ import "./globals.css";
 
 const manrope = Manrope({ subsets: ["latin"] });
 
+// Antes de pintar: a quien ya eligió no se le muestra el aviso de cookies ni un instante
+const yaEligio = `try{if(localStorage.getItem("gamefree:analitica"))document.documentElement.dataset.cookies="decidido"}catch{}`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
   title: "gamefree · Juegos de pago gratis",
@@ -19,8 +22,9 @@ export const viewport: Viewport = { themeColor: "#101113", colorScheme: "dark" }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <body className={manrope.className}>
+        <script dangerouslySetInnerHTML={{ __html: yaEligio }} />
         <a className="saltar" href="#contenido">
           Saltar al contenido
         </a>

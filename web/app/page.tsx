@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import Cartelera, { CarteleraVista } from "@/components/Cartelera";
 import { obtenerJuegos } from "@/lib/juegos";
 
@@ -21,11 +21,14 @@ export default async function Inicio() {
   // Cartelera lee la dirección, y eso solo se puede en el navegador.
   // El respaldo es la misma lista sin filtros: es lo que va en el HTML.
   return (
-    <>
-      <h1 className="solo-lector">Juegos de pago gratis por tiempo limitado</h1>
-      <Suspense fallback={<CarteleraVista {...datos} />}>
-        <Cartelera {...datos} />
-      </Suspense>
-    </>
+    // Aparece con suavidad al llegar navegando; la primera carga no se anima
+    <ViewTransition enter="pagina" default="none">
+      <>
+        <h1 className="solo-lector">Juegos de pago gratis por tiempo limitado</h1>
+        <Suspense fallback={<CarteleraVista {...datos} />}>
+          <Cartelera {...datos} />
+        </Suspense>
+      </>
+    </ViewTransition>
   );
 }

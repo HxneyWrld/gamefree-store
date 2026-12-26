@@ -13,7 +13,12 @@ type Propiedades = { juego: Juego; ahora: number; reclamado: boolean; alAlternar
 
 export default function Destacado({ juego, ahora, reclamado, alAlternar }: Propiedades) {
   return (
-    <section className="destacado" aria-label="Juego que vence antes">
+    <section
+      key={juego.id}
+      className="destacado"
+      aria-label="Juego que vence antes"
+      style={{ viewTransitionName: `destacado-${juego.id}` }}
+    >
       <Portada key={juego.portada ?? juego.enlace} juego={juego} principal />
       <div className={venceEnPoco(juego, ahora) ? "pronto-vence" : undefined}>
         <p className="etiqueta">Vence primero</p>

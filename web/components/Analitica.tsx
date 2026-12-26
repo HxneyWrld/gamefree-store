@@ -46,7 +46,8 @@ export default function Analitica() {
     if (reabierto) aviso.current?.focus();
   }, [reabierto]);
 
-  if (!GA_ID || eleccion === null || (eleccion !== "" && !reabierto)) return null;
+  // En el servidor (null) se dibuja, para que ocupe su sitio desde el principio
+  if (!GA_ID || (eleccion && !reabierto)) return null;
 
   function responder(valor: "si" | "no") {
     elegir(valor);
@@ -55,7 +56,12 @@ export default function Analitica() {
   }
 
   return (
-    <aside className="cookies ancho" aria-label="Aviso de cookies" ref={aviso} tabIndex={-1}>
+    <aside
+      className={reabierto ? "cookies ancho reabierto" : "cookies ancho"}
+      aria-label="Aviso de cookies"
+      ref={aviso}
+      tabIndex={-1}
+    >
       <div>
         <p>¿Nos dejas contar las visitas con Google Analytics? Usa cookies.</p>
         <button type="button" onClick={() => responder("si")}>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { TIENDAS, type Juego } from "@/lib/juegos";
 import { useReclamados } from "@/lib/reclamados";
 import { useAhora } from "@/lib/reloj";
+import { useConTransicion } from "@/lib/transicion";
 import { vigentes } from "@/lib/tiempo";
 import { cambiarParametro } from "@/lib/url";
 import Aviso from "./Aviso";
@@ -55,6 +56,15 @@ export function CarteleraVista({
   );
   // Sin filtro ni búsqueda, el destacado ya está arriba y no se repite
   const enRejilla = !tienda && !texto ? visibles.filter((j) => j !== destacado) : visibles;
+  const sinTarjetas = visibles.length > 0 ? "" : todos.length === 0 ? "vacio" : disponibles.length === 0 ? "todo" : "filtros";
+
+  // Qué juegos se ven, sin la hora: así solo se anima cuando entra, sale o cambia de sitio alguno
+  const [idDestacado, idsRejilla, motivo] = JSON.parse(
+    useConTransicion(JSON.stringify([destacado?.id ?? null, enRejilla.map((j) => j.id), sinTarjetas]), reloj > 0),
+  ) as [number | null, number[], string];
+  const porId = new Map(juegos.map((j) => [j.id, j]));
+  const arriba = idDestacado === null ? undefined : porId.get(idDestacado);
+  const tarjetas = idsRejilla.flatMap((id) => porId.get(id) ?? []);
 
   function quitarFiltros() {
     cambiarParametro("tienda", "");
@@ -75,20 +85,22 @@ export function CarteleraVista({
           La lista lleva más de un día sin actualizarse: puede haber cambios en las tiendas.
         </p>
       )}
-      {destacado && (
+      {arriba && (
         <Destacado
-          juego={destacado}
+          juego={arriba}
           ahora={ahora}
-          reclamado={reclamados.ids.has(destacado.id)}
-          alAlternar={() => alternar(destacado)}
+          reclamado={reclamados.ids.has(arriba.id)}
+          alAlternar={() => alternar(arriba)}
         />
       )}
 
       <BloqueTelegram />
 
       <section id="gratis">
-        <h2>Gratis</h2>
-        <Filtros elegida={tienda} />
+        <div className="cabecera-lista">
+          <h2>Gratis</h2>
+          <Filtros elegida={tienda} />
+        </div>
         {(marcados > 0 || reclamados.ocultar) && (
           <label className="ocultar">
             <input
@@ -115,9 +127,9 @@ export function CarteleraVista({
           {visibles.length === 1 ? "1 juego" : `${visibles.length} juegos`}
         </p>
 
-        {visibles.length > 0 ? (
+        {!motivo ? (
           <div className="rejilla">
-            {enRejilla.map((juego) => (
+            {tarjetas.map((juego) => (
               <TarjetaJuego
                 key={juego.id}
                 juego={juego}
@@ -127,14 +139,14 @@ export function CarteleraVista({
               />
             ))}
           </div>
-        ) : todos.length > 0 && disponibles.length === 0 ? (
+        ) : motivo === "todo" ? (
           <Aviso
             titulo="Ya reclamaste todo"
             mensaje="No te queda ningún juego gratis por reclamar."
             boton="Mostrar reclamados"
             alPulsar={() => reclamados.cambiarOcultar(false)}
           />
-        ) : todos.length > 0 ? (
+        ) : motivo === "filtros" ? (
           <Aviso
             titulo="Sin resultados"
             mensaje="Ningún juego coincide con la búsqueda o la tienda."

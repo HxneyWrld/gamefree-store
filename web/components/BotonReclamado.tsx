@@ -9,7 +9,13 @@ export default function BotonReclamado({ nombre, reclamado, alPulsar }: Propieda
       aria-label={`${reclamado ? "Deshacer: ya reclamé" : "Ya lo reclamé:"} ${nombre}`}
       onClick={alPulsar}
     >
-      {reclamado ? "✓ Reclamado · Deshacer" : "Ya lo reclamé"}
+      {reclamado ? (
+        <>
+          <span className="visto">✓</span> Reclamado · Deshacer
+        </>
+      ) : (
+        "Ya lo reclamé"
+      )}
     </button>
   );
 }

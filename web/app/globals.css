@@ -160,6 +160,40 @@ footer nav a { color: var(--texto); text-decoration: underline; }
 .texto p { margin-top: 8px; }
 .texto a { color: var(--lima); }
 
+/* Animaciones. Solo transform y opacity, entre 150 y 350 ms */
+html[data-cookies] .cookies:not(.reabierto) { display: none; }
+.canal { view-transition-name: canal; }
+.cabecera-lista { view-transition-name: cabecera-lista; }
+::view-transition { pointer-events: none; } /* mientras dura, la página sigue respondiendo */
+/* Lo que no tiene nombre cambia al instante, sin fundido de toda la pantalla */
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: ease; }
+::view-transition-old(*) { animation-duration: 180ms; }
+::view-transition-new(*) { animation-duration: 260ms; }
+::view-transition-new(.pagina) { animation: entrar 220ms ease both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } }
+
+.visto { display: inline-block; transition: transform 200ms ease, opacity 200ms ease; }
+@starting-style { .visto { opacity: 0; transform: scale(.4); } }
+.marca { transition: opacity 180ms ease, transform 150ms ease; }
+.marca svg { transform: scale(.85); transition: transform 200ms ease; }
+.marca[aria-pressed="true"] svg { transform: scale(1.1); }
+.boton, .boton-canal, .reclamar, .filtros button, .cookies button, .tarjeta .portada { transition: transform 150ms ease; }
+@media (hover: hover) {
+  .tarjeta:hover .portada { transform: translateY(-3px); }
+  .boton:hover, .boton-canal:hover, .reclamar:hover, .filtros button:hover, .marca:hover { transform: translateY(-1px); }
+}
+.tarjeta > a:active .portada { transform: scale(.98); }
+.boton:active, .boton-canal:active, .reclamar:active, .filtros button:active, .cookies button:active, .marca:active { transform: scale(.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .tarjeta:hover .portada, .boton:hover, .boton-canal:hover, .reclamar:hover, .filtros button:hover, .marca:hover,
+  .tarjeta > a:active .portada, .boton:active, .boton-canal:active, .reclamar:active, .filtros button:active, .cookies button:active, .marca:active { transform: none; }
+}
+
 /* 6. Celular y computador */
 @media (max-width: 599px) { .buscar { width: 100%; } }
 @media (min-width: 800px) {

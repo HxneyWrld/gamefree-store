@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import AccionesJuego from "@/components/AccionesJuego";
 import Plazo from "@/components/Plazo";
 import Portada from "@/components/Portada";
@@ -74,46 +75,49 @@ export default async function Ficha({ params }: PageProps<"/juego/[id]">) {
   const pasos = armarPasos(juego.instrucciones, juego.tienda);
 
   return (
-    <>
-      <Link className="volver" href="/">
-        ← Todos los juegos gratis
-      </Link>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datosEstructurados(juego) }} />
-      <article className="ficha">
-        <Portada juego={juego} principal />
-        <div>
-          <h1 translate="no">{juego.nombre}</h1>
-          <p className="dato">
-            {juego.tienda}
-            {juego.antes !== null && ` · Antes ${precio.format(juego.antes)}`}
-          </p>
-          <p className="dato">{juego.fin && juego.finVerificado ? <Plazo fin={juego.fin} enColombia={plazo(juego)} /> : plazo(juego)}</p>
-          <Sello sello={pasos.sello} />
-          <AccionesJuego juego={juego} />
+    // Aparece con suavidad al llegar navegando; la primera carga no se anima
+    <ViewTransition enter="pagina" default="none">
+      <>
+        <Link className="volver" href="/">
+          ← Todos los juegos gratis
+        </Link>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datosEstructurados(juego) }} />
+        <article className="ficha">
+          <Portada juego={juego} principal />
+          <div>
+            <h1 translate="no">{juego.nombre}</h1>
+            <p className="dato">
+              {juego.tienda}
+              {juego.antes !== null && ` · Antes ${precio.format(juego.antes)}`}
+            </p>
+            <p className="dato">{juego.fin && juego.finVerificado ? <Plazo fin={juego.fin} enColombia={plazo(juego)} /> : plazo(juego)}</p>
+            <Sello sello={pasos.sello} />
+            <AccionesJuego juego={juego} />
 
-          <h2>Cómo reclamarlo</h2>
-          {pasos.lineas.length === 0 ? (
-            <p>Sigue las indicaciones de la página de la oferta.</p>
-          ) : (
-            <>
-              {pasos.idioma === "en" && <p className="idioma">Instrucciones originales, en inglés.</p>}
-              <ol lang={pasos.idioma}>
-                {pasos.lineas.map((linea, i) => (
-                  <li key={i}>{linea}</li>
-                ))}
-              </ol>
-            </>
-          )}
+            <h2>Cómo reclamarlo</h2>
+            {pasos.lineas.length === 0 ? (
+              <p>Sigue las indicaciones de la página de la oferta.</p>
+            ) : (
+              <>
+                {pasos.idioma === "en" && <p className="idioma">Instrucciones originales, en inglés.</p>}
+                <ol lang={pasos.idioma}>
+                  {pasos.lineas.map((linea, i) => (
+                    <li key={i}>{linea}</li>
+                  ))}
+                </ol>
+              </>
+            )}
 
-          {juego.descripcion && (
-            <>
-              <h2>De qué trata</h2>
-              <p className="idioma">Descripción en inglés.</p>
-              <p lang="en">{juego.descripcion}</p>
-            </>
-          )}
-        </div>
-      </article>
-    </>
+            {juego.descripcion && (
+              <>
+                <h2>De qué trata</h2>
+                <p className="idioma">Descripción en inglés.</p>
+                <p lang="en">{juego.descripcion}</p>
+              </>
+            )}
+          </div>
+        </article>
+      </>
+    </ViewTransition>
   );
 }

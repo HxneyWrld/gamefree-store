@@ -23,7 +23,14 @@ export default function Encabezado() {
             </span>
           </EnlaceTelegram>
         </nav>
-        <Suspense fallback={<div className="buscar" />}>
+        <Suspense
+          fallback={
+            // del mismo tamaño que el buscador, para que nada se mueva al cargar
+            <div className="buscar">
+              <input type="search" placeholder="Buscar juego…" aria-label="Buscar juego" disabled />
+            </div>
+          }
+        >
           <Buscador />
         </Suspense>
       </div>

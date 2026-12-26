@@ -15,7 +15,7 @@ export default function TarjetaJuego({ juego, ahora, reclamado, alAlternar }: Pr
   const sello = armarPasos(juego.instrucciones, juego.tienda).sello;
 
   return (
-    <article className={clases.filter(Boolean).join(" ")}>
+    <article className={clases.filter(Boolean).join(" ")} style={{ viewTransitionName: `juego-${juego.id}` }}>
       {/* La marca va fuera del enlace: no se puede poner un botón dentro de otro control */}
       <Link href={`/juego/${juego.id}`}>
         <Portada key={juego.portada ?? juego.enlace} juego={juego} />
