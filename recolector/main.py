@@ -10,10 +10,12 @@ from avisar import ErrorAviso, avisar, leer_telegram
 from epic import confirmar, descargar_promociones
 from itch import TIENDA as INDIE, revisar as revisar_indies
 from obtener import ErrorRecoleccion, descargar
+from ofertas import leer_ocultos, recoger as recoger_ofertas
 from subir import leer_config, leer_paginas, subir
 from transformar import transformar
 
 SALIDA = Path(__file__).parent / "salida" / "juegos.json"
+SALIDA_OFERTAS = SALIDA.with_name("ofertas.json")
 
 
 def guardar(juegos, salida):
@@ -89,6 +91,23 @@ def preparar_avisos(config):
     return lambda: avisar(*config, *telegram)
 
 
+def actualizar_ofertas(config=None, recoger=recoger_ofertas, subir=subir, salida=SALIDA_OFERTAS):
+    """Aparte de los juegos gratis: un fallo aquí no los toca. Devuelve 0 o 1."""
+    try:
+        ofertas, fallos = recoger(ocultos=leer_ocultos())
+        # Se reemplaza aunque venga vacía: mejor sin ofertas que con ofertas viejas
+        if config:
+            subir(ofertas, *config, funcion="reemplazar_ofertas")
+        guardar(ofertas, salida)
+    except Exception as error:
+        print(f"ERROR en las ofertas (los juegos no se tocan): {error}", file=sys.stderr)
+        return 1
+    print(f"Ofertas guardadas: {len(ofertas)}")
+    for fallo in fallos:
+        print(f"ERROR en las ofertas: {fallo}", file=sys.stderr)
+    return 1 if fallos else 0
+
+
 def principal():
     try:
         config = leer_config()
@@ -97,9 +116,13 @@ def principal():
         return 1
     if not config:
         print("Sin claves de Supabase: solo se guarda el archivo local.")
-        return ejecutar(verificar=confirmar_fechas, revisar=revisar_itch())
-    return ejecutar(enviar=lambda juegos: subir(juegos, *config), anunciar=preparar_avisos(config),
-                    verificar=confirmar_fechas, revisar=revisar_itch(config))
+        gratis = ejecutar(verificar=confirmar_fechas, revisar=revisar_itch())
+    else:
+        gratis = ejecutar(enviar=lambda juegos: subir(juegos, *config), anunciar=preparar_avisos(config),
+                          verificar=confirmar_fechas, revisar=revisar_itch(config))
+    # Se actualizan aunque lo anterior haya fallado
+    ofertas = actualizar_ofertas(config)
+    return max(gratis, ofertas)
 
 
 def revisar_itch(config=None):

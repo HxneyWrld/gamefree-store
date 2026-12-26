@@ -42,10 +42,10 @@ def leer_config(archivo=ARCHIVO_ENV, entorno=os.environ):
     return url.rstrip("/"), clave
 
 
-def subir(juegos, url, clave, abrir=urllib.request.urlopen, esperar=time.sleep):
-    """Llama a la función guardar_juegos. Repetirlo es seguro: actualiza por id."""
+def subir(juegos, url, clave, abrir=urllib.request.urlopen, esperar=time.sleep, funcion="guardar_juegos"):
+    """Llama a la función de guardado. Repetirlo es seguro."""
     peticion = urllib.request.Request(
-        f"{url}/rest/v1/rpc/guardar_juegos",
+        f"{url}/rest/v1/rpc/{funcion}",
         data=json.dumps({"lista": juegos}).encode("utf-8"),
         headers={"apikey": clave, "Content-Type": "application/json", "User-Agent": USER_AGENT},
         method="POST",

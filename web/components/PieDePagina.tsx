@@ -16,6 +16,9 @@ export default function PieDePagina() {
             <li>
               <Link href="/">Inicio</Link>
             </li>
+            <li>
+              <Link href="/ofertas">Ofertas</Link>
+            </li>
             {CANAL_TELEGRAM && (
               <li>
                 <a

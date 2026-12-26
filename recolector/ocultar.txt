@@ -1,0 +1,2 @@
+# Ofertas que no se deben mostrar: un título por línea, tal como sale en la web.
+# No importan las mayúsculas. Se aplica en la siguiente recolección.

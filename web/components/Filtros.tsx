@@ -1,10 +1,12 @@
 import { TIENDAS } from "@/lib/juegos";
 import { cambiarParametro } from "@/lib/url";
 
-export default function Filtros({ elegida }: { elegida: string }) {
+type Propiedades = { elegida: string; opciones?: readonly string[] };
+
+export default function Filtros({ elegida, opciones = [...TIENDAS, "Indies"] }: Propiedades) {
   return (
     <div className="filtros" role="group" aria-label="Filtrar por tienda">
-      {["", ...TIENDAS, "Indies"].map((tienda) => (
+      {["", ...opciones].map((tienda) => (
         <button
           key={tienda}
           type="button"

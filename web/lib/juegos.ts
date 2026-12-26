@@ -181,7 +181,7 @@ const MUESTRA: Juego[] = [
 ];
 
 // Estas variables no llevan NEXT_PUBLIC: solo existen en el servidor
-function configuracion() {
+export function configuracion() {
   const url = process.env.SUPABASE_URL;
   const clave = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (url && clave) return { url: url.replace(/\/+$/, ""), clave };

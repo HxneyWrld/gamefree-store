@@ -27,8 +27,6 @@ a, button, input { touch-action: manipulation; }
 .encabezado .ancho { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 14px; padding-bottom: 14px; }
 .logo { display: flex; align-items: center; gap: 8px; }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-weight: 600; }
-.proximamente { color: var(--suave); cursor: default; }
-.proximamente small { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--linea); border-radius: 99px; font-size: .7rem; }
 nav a { text-decoration: none; color: var(--suave); }
 nav a:hover { color: var(--texto); }
 .menu-telegram, .linea-telegram, .boton-canal { display: inline-flex; align-items: center; gap: 6px; }
@@ -115,6 +113,14 @@ h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 40px 0 14px; }
 .ficha .acciones { margin-top: 16px; }
 .pronto-vence .reloj b { color: var(--naranja); }
 .recordar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 18px; }
+
+/* Ofertas */
+.titulo-pagina { margin: 24px 0 4px; font-size: 1.5rem; letter-spacing: -.02em; }
+.precio-referencia { margin: 4px 0 16px; font-size: .85rem; font-weight: 600; }
+.portada-oferta { aspect-ratio: 231 / 87; }
+.tarjeta .precios { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.precios strong { color: var(--lima); font-size: 1rem; }
+.aprox a { color: var(--lima); }
 
 /* 5. Estados */
 /* Reloj de arena de las tarjetas */

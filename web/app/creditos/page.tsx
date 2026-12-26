@@ -21,11 +21,20 @@ export default function Creditos() {
         de fin se confirma con su propia página.
       </p>
 
+      <h2>Ofertas</h2>
+      <p>
+        Los precios, descuentos, imágenes y enlaces de las ofertas vienen de{" "}
+        <a href="https://www.cheapshark.com" target="_blank" rel="noopener">
+          CheapShark
+        </a>
+        . Son precios de referencia en EE. UU.
+      </p>
+
       <h2>Marcas y portadas</h2>
       <p>
         Los nombres de los juegos y sus portadas son de sus desarrolladores y editores. Steam es una marca de Valve;
         Epic Games Store, de Epic Games; GOG, de CD PROJEKT; itch.io, de itch corp, y Telegram, de Telegram. gamefree no está afiliado a
-        ninguno de ellos ni a GamerPower.
+        ninguno de ellos, ni a GamerPower o CheapShark.
       </p>
 
       <h2>Tipografía</h2>

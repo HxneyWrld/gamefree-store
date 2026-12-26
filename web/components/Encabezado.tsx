@@ -14,9 +14,7 @@ export default function Encabezado() {
         </Link>
         <nav aria-label="Secciones">
           <Link href="/#gratis">Gratis</Link>
-          <span className="proximamente">
-            Ofertas<small>Pronto</small>
-          </span>
+          <Link href="/ofertas">Ofertas</Link>
           <EnlaceTelegram lugar="menu" className="menu-telegram">
             <span>
               <span className="largo">Avisos por </span>Telegram

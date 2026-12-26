@@ -20,13 +20,21 @@ Web que reúne los juegos de pago que están **gratis por tiempo limitado** en S
 - **Crea un recordatorio** en Google Calendar o en un archivo `.ics`.
 - **Filtra por tienda y busca por nombre**; el filtro queda en la dirección, para compartirlo.
 
-Las ofertas con descuento todavía no están: aparecen como "Pronto".
+### Ofertas
+
+En [/ofertas](https://gamefree.store/ofertas) hay juegos de Steam, GOG y Epic con 70 % de descuento o más, tomados de CheapShark:
+
+- Hasta 20 por tienda, con al menos 500 reseñas en Steam y 80 % positivas, para dejar fuera complementos y relleno.
+- Se descartan por el nombre bandas sonoras, pases de temporada y contenido para adultos, y hay una lista para ocultar títulos a mano.
+- Precios en dólares, de referencia en EE. UU.
+- Sin historial: cada actualización reemplaza las anteriores, y una oferta sin confirmar en 12 horas deja de mostrarse.
 
 ## Cómo funciona
 
 ```mermaid
 flowchart LR
     GP[API de GamerPower] -->|lista de juegos| R[Recolector en Python]
+    CS[API de CheapShark] -->|ofertas| R
     C[pg_cron en Supabase<br>cada 3 horas] -.lanza.-> GA[GitHub Actions]
     GA -.ejecuta.-> R
     R -->|guarda con clave secreta| S[(Supabase<br>PostgreSQL)]
@@ -37,7 +45,8 @@ flowchart LR
 
 1. **El recolector** pide la lista a GamerPower, se queda con Steam, Epic, GOG e itch.io, y limpia nombres, precios y fechas. En itch.io comprueba además que el juego siga con un 100 % de rebaja y toma de ahí la fecha de fin.
 2. **La base de datos** inserta o actualiza cada juego por su identificador, así no hay duplicados.
-3. **La web** consulta la base desde el servidor y guarda la respuesta hasta 15 minutos.
+3. **Las ofertas** van aparte: una consulta por tienda a CheapShark y una tabla propia. Si fallan, los juegos gratis no se afectan.
+4. **La web** consulta la base desde el servidor y guarda la respuesta hasta 15 minutos.
 
 ## Decisiones técnicas
 
@@ -68,7 +77,7 @@ web/           La página (Next.js)
   components/  Piezas de la pantalla
   lib/         Datos, fechas, pasos en español y recordatorios
   tests/       Pruebas de la web
-recolector/    El programa que trae los juegos y avisa, con sus pruebas
+recolector/    El programa que trae los juegos y las ofertas y avisa, con sus pruebas
 supabase/      Tabla, permisos, función de guardado y reloj del recolector (SQL)
 .github/       Flujo que ejecuta el recolector
 maqueta/       Diseños previos en HTML
@@ -89,7 +98,7 @@ Abre http://localhost:3000. Los datos de ejemplo tienen fecha fija, así que los
 
 ## Pruebas
 
-Recolector: 121 pruebas, sin conexión a internet (desarrollado con Python 3.15).
+Recolector: 145 pruebas, sin conexión a internet (desarrollado con Python 3.15).
 
 ```powershell
 cd recolector
@@ -110,8 +119,9 @@ npm.cmd run build
 ## Limitaciones conocidas
 
 - GamerPower no indica la zona horaria de sus fechas; se interpretan como UTC.
-- El enlace "Ir a la oferta" pasa por GamerPower, no va directo a la tienda.
+- El enlace "Ir a la oferta" pasa por GamerPower, no va directo a la tienda (en las ofertas, por CheapShark).
+- CheapShark no indica si algo es un complemento o contenido para adultos: el filtro por nombre y reseñas puede dejar pasar alguno.
 
 ## Créditos
 
-Los datos y las imágenes de los juegos provienen de [GamerPower.com](https://www.gamerpower.com/). Los nombres, marcas y portadas, incluidas las que aparecen en las capturas, pertenecen a sus respectivos dueños. GameFree no está afiliado a GamerPower, a las tiendas mencionadas ni a Telegram.
+Los datos y las imágenes de los juegos gratis provienen de [GamerPower.com](https://www.gamerpower.com/), y las ofertas, de [CheapShark](https://www.cheapshark.com/). Los nombres, marcas y portadas, incluidas las que aparecen en las capturas, pertenecen a sus respectivos dueños. GameFree no está afiliado a GamerPower, a CheapShark, a las tiendas mencionadas ni a Telegram.
