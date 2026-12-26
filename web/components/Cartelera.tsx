@@ -8,6 +8,7 @@ import { useAhora } from "@/lib/reloj";
 import { vigentes } from "@/lib/tiempo";
 import { cambiarParametro } from "@/lib/url";
 import Aviso from "./Aviso";
+import BloqueTelegram from "./BloqueTelegram";
 import Destacado from "./Destacado";
 import Filtros from "./Filtros";
 import TarjetaJuego from "./TarjetaJuego";
@@ -82,6 +83,8 @@ export function CarteleraVista({
           alAlternar={() => alternar(destacado)}
         />
       )}
+
+      <BloqueTelegram />
 
       <section id="gratis">
         <h2>Gratis</h2>

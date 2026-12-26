@@ -26,11 +26,13 @@ a, button, input { touch-action: manipulation; }
 .encabezado { border-bottom: 1px solid var(--linea); }
 .encabezado .ancho { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 14px; padding-bottom: 14px; }
 .logo { display: flex; align-items: center; gap: 8px; }
-nav { display: flex; align-items: center; gap: 18px; font-weight: 600; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-weight: 600; }
 .proximamente { color: var(--suave); cursor: default; }
 .proximamente small { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--linea); border-radius: 99px; font-size: .7rem; }
 nav a { text-decoration: none; color: var(--suave); }
 nav a:hover { color: var(--texto); }
+.menu-telegram, .linea-telegram, .boton-canal { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 599px) { .menu-telegram .largo { display: none; } }
 .buscar { margin-left: auto; width: 260px; }
 .buscar input { width: 100%; padding: 9px 14px; border: 1px solid var(--borde-campo); border-radius: 8px; background: var(--panel); color: var(--texto); font: inherit; }
 .buscar input:hover { border-color: var(--suave); }
@@ -63,11 +65,8 @@ h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 40px 0 14px; }
 .tarjeta:hover h3 { color: var(--lima); }
 .tarjeta h3 { font-size: 1rem; margin-top: 8px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tarjeta p { color: var(--suave); font-size: .85rem; }
-.barra { height: 4px; margin-top: 8px; background: var(--linea); border-radius: 99px; overflow: hidden; }
-.barra i { display: block; height: 100%; background: var(--lima); }
 
 /* Quedan menos de 48 horas */
-.pronto-vence .barra i { background: var(--naranja); }
 .tarjeta.pronto-vence .tiempo, .destacado .pronto-vence .etiqueta, .destacado .pronto-vence .reloj b { color: var(--naranja); }
 
 /* Sello de esfuerzo y "Ya lo reclamé" */
@@ -107,6 +106,33 @@ h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 40px 0 14px; }
 .recordar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 18px; }
 
 /* 5. Estados */
+/* Reloj de arena de las tarjetas */
+.plazo { display: flex; align-items: center; gap: 8px; height: 32px; }
+.reloj-arena { flex: none; }
+.reloj-arena .vidrio { fill: var(--texto); }
+.reloj-arena .arena { fill: var(--lima); }
+.pronto-vence .reloj-arena .arena { fill: var(--naranja); }
+.reloj-arena.quieto .vidrio { fill: var(--borde-campo); }
+.cae { animation: caer 1s steps(2, jump-none) infinite; }
+@keyframes caer { to { transform: translateY(1px); } }
+@media (prefers-reduced-motion: reduce) { .cae { animation: none; } }
+
+/* Canal de Telegram */
+.canal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 24px; padding: 12px 16px; border: 1px solid var(--linea); border-radius: 12px; }
+.canal p { flex: 1 1 260px; color: var(--suave); font-size: .9rem; }
+.canal strong { color: var(--texto); }
+.canal + section h2 { margin-top: 24px; }
+.boton-canal { padding: 8px 14px; border: 1px solid var(--borde-campo); border-radius: 8px; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.boton-canal:hover { border-color: var(--lima); color: var(--lima); }
+.linea-telegram { margin-top: 14px; }
+/* En celular, más apretado para no alejar la lista */
+@media (max-width: 599px) {
+  .canal { gap: 8px; margin-top: 16px; padding: 10px 12px; }
+  .canal p { font-size: .82rem; line-height: 1.35; }
+  .boton-canal { padding: 6px 12px; font-size: .82rem; }
+  .canal + section h2 { margin-top: 20px; }
+}
+
 .atrasada { margin-top: 16px; padding: 10px 14px; border: 1px solid var(--naranja); border-radius: 8px; color: var(--naranja); }
 .bloque-error { margin-top: 24px; }
 .aviso { padding: 40px 20px; border: 1px solid var(--linea); border-radius: 12px; text-align: center; }

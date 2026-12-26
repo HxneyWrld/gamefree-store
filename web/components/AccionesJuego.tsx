@@ -9,6 +9,7 @@ import { SITIO } from "@/lib/sitio";
 import { venceEnPoco } from "@/lib/tiempo";
 import BotonReclamado from "./BotonReclamado";
 import CuentaRegresiva from "./CuentaRegresiva";
+import EnlaceTelegram from "./EnlaceTelegram";
 
 export default function AccionesJuego({ juego }: { juego: Juego }) {
   const ahora = useAhora();
@@ -42,6 +43,7 @@ export default function AccionesJuego({ juego }: { juego: Juego }) {
           <a href={`/juego/${juego.id}/recordatorio.ics`}>Otro calendario (.ics)</a>
         </p>
       )}
+      <EnlaceTelegram className="linea-telegram">Avisos de juegos nuevos por Telegram</EnlaceTelegram>
     </div>
   );
 }

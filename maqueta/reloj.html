@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gamefree · Maqueta del reloj de arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --fondo: #101113; --linea: #2c2f34; --texto: #f2f3f0; --suave: #a3a7ad; --borde: #6b7078; --lima: #c6f432; --naranja: #ff8a3d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--fondo); color: var(--texto); font: 16px/1.45 Manrope, "Segoe UI", Arial, sans-serif; padding: 24px 16px 60px; }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 1.8rem; line-height: 1.2; }
+  h2 { font-size: 1.3rem; margin-top: 44px; }
+  .nota { color: var(--suave); max-width: 70ch; margin: 6px 0 16px; }
+  .vista { margin-top: 16px; padding: 8px 14px; border: 1px solid var(--borde); border-radius: 8px; background: none; color: var(--texto); font: inherit; font-weight: 600; cursor: pointer; }
+  .vista[aria-pressed="true"] { background: var(--lima); border-color: var(--lima); color: var(--fondo); }
+  :focus-visible { outline: 2px solid var(--lima); outline-offset: 3px; }
+
+  .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  @media (min-width: 800px) { .rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; } }
+  body.celular .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; max-width: 343px; }
+
+  .tarjeta { position: relative; min-width: 0; }
+  .portada { display: block; width: 100%; aspect-ratio: 460 / 215; object-fit: cover; border-radius: 8px; background: #1a1c1f; }
+  h3 { font-size: 1rem; margin-top: 8px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tarjeta p { color: var(--suave); font-size: .85rem; }
+  .sello { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border: 1px solid var(--borde); border-radius: 6px; background: var(--fondo); font-size: .75rem; font-weight: 600; }
+  .urge .tiempo { color: var(--naranja); }
+
+  .barra { height: 4px; margin-top: 8px; background: var(--linea); border-radius: 99px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--lima); }
+  .urge .barra i { background: var(--naranja); }
+  .hueco { height: 12px; } /* lo que ocupa la barra, para que el alto no cambie */
+
+  /* Reloj en píxeles, con las mismas piezas del logo */
+  .reloj { flex: none; display: block; }
+  .reloj .vidrio { fill: var(--texto); }
+  .reloj .arena { fill: var(--lima); }
+  .urge .reloj .arena { fill: var(--naranja); }
+  .reloj.quieto .vidrio, .reloj.quieto .arena { fill: var(--borde); }
+  .cae { animation: caer 1s steps(2, jump-none) infinite; }
+  @keyframes caer { to { transform: translateY(1px); } }
+  @media (prefers-reduced-motion: reduce) { .cae { animation: none; } }
+
+  /* A: junto al tiempo */
+  .fila { display: flex; align-items: center; gap: 8px; height: 32px; }
+  /* B: sello a la izquierda */
+  .bloque { display: flex; gap: 10px; margin-top: 8px; height: 72px; }
+  .bloque > .reloj { margin-top: 3px; }
+  .bloque > div { min-width: 0; }
+  .bloque h3 { margin-top: 0; }
+  /* C: reloj y barra */
+  .linea { display: flex; align-items: center; gap: 7px; height: 12px; margin-top: 0; }
+  .linea .barra { flex: 1; margin: 0; }
+  .linea .reloj { margin: -2px 0; }
+
+  .niveles { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 14px; }
+  .niveles figure { text-align: center; color: var(--suave); font-size: .8rem; }
+  .niveles .reloj { margin: 0 auto 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Reloj de arena en las tarjetas</h1>
+  <p class="nota">Las cuatro opciones miden lo mismo de alto. La arena de arriba es el tiempo que queda (llena = 14 días o más) y la de abajo, lo que ya pasó. En naranja si faltan menos de 48 horas. Sin fecha límite, el reloj queda en gris, sin arena.</p>
+  <button type="button" class="vista" aria-pressed="false">Ver como en celular</button>
+
+  <h2>El reloj en cada momento</h2>
+  <div class="niveles" id="niveles"></div>
+
+  <h2>A · Reloj junto al tiempo</h2>
+  <p class="nota">Reemplaza la barra. El reloj queda al lado de "Quedan…". El nombre conserva todo el ancho.</p>
+  <div class="rejilla" data-opcion="a"></div>
+
+  <h2>B · Reloj como sello, a la izquierda</h2>
+  <p class="nota">Reemplaza la barra. Es el dibujo más grande y el que más se reconoce, pero quita ancho al nombre: en celular se corta antes.</p>
+  <div class="rejilla" data-opcion="b"></div>
+
+  <h2>C · Reloj al inicio de la barra</h2>
+  <p class="nota">Conserva la barra, que es más precisa, y añade un reloj pequeño. Es el cambio más discreto, pero dice lo mismo dos veces.</p>
+  <div class="rejilla" data-opcion="c"></div>
+
+  <h2>D · Dejarlo como está</h2>
+  <p class="nota">Solo la barra.</p>
+  <div class="rejilla" data-opcion="d"></div>
+</main>
+
+<script>
+// horas = null: sin fecha límite
+const JUEGOS = [
+  { id: 3887, nombre: "Courier of the Dead", tienda: "Epic", horas: 15 * 24, texto: "Quedan 15 d 0 h" },
+  { id: 3909, nombre: "Calico (móvil)", tienda: "Epic", horas: 6 * 24 + 4, texto: "Quedan 6 d 4 h" },
+  { id: 3183, nombre: "DEATHLOOP", tienda: "Epic", horas: 21, texto: "Quedan 21 h 14 min" },
+  { id: 3716, nombre: "Dwarven Realms", tienda: "Steam", horas: null, texto: "Sin fecha límite", sello: "Pide registro" },
+];
+const VIDRIO = "M0 0h9v1h-9zM1 1h1v2h-1zM7 1h1v2h-1zM2 3h1v1h-1zM6 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM1 8h1v2h-1zM7 8h1v2h-1zM0 10h9v1h-9z";
+// 9 granos, en el orden en que se llena cada cámara desde abajo
+const ARRIBA = [[4,4],[4,3],[3,3],[5,3],[4,2],[3,2],[5,2],[2,2],[6,2]];
+const ABAJO = [[4,9],[3,9],[5,9],[2,9],[6,9],[4,8],[3,8],[5,8],[4,7]];
+const grano = ([x, y], clase = "arena") => `<rect class="${clase}" x="${x}" y="${y}" width="1" height="1"/>`;
+
+// pixel: tamaño de cada cuadrito en pantalla
+function reloj(horas, pixel) {
+  const quieto = horas === null;
+  // Sin fecha: el vidrio en gris, sin arena
+  const arriba = quieto ? 0 : Math.max(1, Math.round(Math.min(1, horas / 336) * 9));
+  const granos = quieto ? "" : ARRIBA.slice(0, arriba).map((g) => grano(g)).join("") +
+    ABAJO.slice(0, 9 - arriba).map((g) => grano(g)).join("") + grano([4, 5], "arena cae");
+  return `<svg class="reloj${quieto ? " quieto" : ""}" width="${9 * pixel}" height="${11 * pixel}" viewBox="0 0 9 11" shape-rendering="crispEdges" aria-hidden="true"><path class="vidrio" d="${VIDRIO}"/>${granos}</svg>`;
+}
+
+const barra = (j) => j.horas === null ? "" : `<div class="barra"><i style="width:${Math.min(100, Math.max(2, j.horas / 3.36))}%"></i></div>`;
+
+function tarjeta(j, opcion) {
+  const nombre = `<h3>${j.nombre}</h3><p>${j.tienda}</p>`;
+  const tiempo = `<p class="tiempo">${j.texto}</p>`;
+  const cuerpo = {
+    a: `${nombre}<div class="fila">${reloj(j.horas, 2.5)}${tiempo}</div>`,
+    b: `<div class="bloque">${reloj(j.horas, 4)}<div>${nombre}${tiempo}</div></div>`,
+    c: `${nombre}${tiempo}${j.horas === null ? `<div class="linea">${reloj(null, 1.5)}</div>` : `<div class="linea">${reloj(j.horas, 1.5)}${barra(j)}</div>`}`,
+    d: `${nombre}${tiempo}${j.horas === null ? '<div class="hueco"></div>' : `<div class="linea">${barra(j)}</div>`}`,
+  }[opcion];
+  const urge = j.horas !== null && j.horas < 48 ? " urge" : "";
+  return `<article class="tarjeta${urge}"><img class="portada" src="cartelera-img/${j.id}.jpg" alt="">${cuerpo}${j.sello ? `<span class="sello">${j.sello}</span>` : ""}</article>`;
+}
+
+for (const rejilla of document.querySelectorAll("[data-opcion]")) {
+  rejilla.innerHTML = JUEGOS.map((j) => tarjeta(j, rejilla.dataset.opcion)).join("");
+}
+document.getElementById("niveles").innerHTML = [[400, "14 días o más"], [168, "7 días"], [72, "3 días"], [40, "menos de 48 h"], [2, "últimas horas"], [null, "sin fecha"]]
+  .map(([h, t]) => `<figure class="${h !== null && h < 48 ? "urge" : ""}">${reloj(h, 6)}<figcaption>${t}</figcaption></figure>`).join("");
+
+document.querySelector(".vista").addEventListener("click", (e) => {
+  e.target.setAttribute("aria-pressed", document.body.classList.toggle("celular"));
+});
+</script>
+</body>
+</html>
