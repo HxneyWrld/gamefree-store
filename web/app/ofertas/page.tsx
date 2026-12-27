@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, ViewTransition } from "react";
 import Ofertas, { OfertasVista } from "@/components/Ofertas";
 import { obtenerOfertas } from "@/lib/ofertas";
+import { IMAGEN_SITIO } from "@/lib/seo";
 
 export const revalidate = 900;
 
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/ofertas" },
-  openGraph: { title, description, url: "/ofertas", siteName: "gamefree", locale: "es_CO", type: "website" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, url: "/ofertas", siteName: "gamefree", locale: "es_CO", type: "website", images: [IMAGEN_SITIO] },
+  twitter: { card: "summary_large_image", title, description, images: [IMAGEN_SITIO] },
 };
 
 export default async function PaginaOfertas() {

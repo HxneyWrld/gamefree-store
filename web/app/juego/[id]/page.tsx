@@ -8,6 +8,7 @@ import Portada from "@/components/Portada";
 import Sello from "@/components/Sello";
 import { obtenerJuego, type Juego } from "@/lib/juegos";
 import { armarPasos } from "@/lib/pasos";
+import { aJsonLd, resumenJuego } from "@/lib/seo";
 import { SITIO } from "@/lib/sitio";
 import { diaEnColombia, fechaColombia } from "@/lib/tiempo";
 
@@ -54,7 +55,7 @@ function datosEstructurados(juego: Juego) {
     name: juego.nombre,
     url,
     ...(juego.portada && { image: new URL(juego.portada, SITIO).href }),
-    ...(juego.descripcion && { description: juego.descripcion }),
+    description: resumenJuego(juego),
     offers: {
       "@type": "Offer",
       price: 0,
@@ -65,8 +66,7 @@ function datosEstructurados(juego: Juego) {
       ...(juego.fin && juego.finVerificado && { priceValidUntil: juego.fin }),
     },
   };
-  // "<" escapado: un texto de la fuente no puede cerrar la etiqueta <script>
-  return JSON.stringify(datos).replace(/</g, "\\u003c");
+  return aJsonLd(datos);
 }
 
 export default async function Ficha({ params }: PageProps<"/juego/[id]">) {
@@ -108,9 +108,10 @@ export default async function Ficha({ params }: PageProps<"/juego/[id]">) {
               </>
             )}
 
+            <h2>De qué trata</h2>
+            <p className="resumen">{resumenJuego(juego)}</p>
             {juego.descripcion && (
               <>
-                <h2>De qué trata</h2>
                 <p className="idioma">Descripción en inglés.</p>
                 <p lang="en">{juego.descripcion}</p>
               </>

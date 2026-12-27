@@ -21,7 +21,7 @@ export default function Portada({ juego, principal = false }: { juego: Juego; pr
     <Image
       className="portada"
       src={juego.portada}
-      alt=""
+      alt={principal ? `Portada de ${juego.nombre}` : ""}
       width={460}
       height={215}
       sizes={principal ? "(min-width: 800px) 460px, 100vw" : "(min-width: 800px) 260px, 50vw"}
