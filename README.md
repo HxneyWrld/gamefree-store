@@ -107,7 +107,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-Web: 31 pruebas de los pasos, los textos para buscadores, el sello, el recordatorio, las fechas, el reloj de arena y la limpieza de direcciones para la analítica, además de revisión de código y compilación. Las pruebas requieren Node.js 22.18 o superior.
+Web: 35 pruebas de los pasos, los textos para buscadores, el encabezado, el sello, el recordatorio, las fechas, el reloj de arena y la limpieza de direcciones para la analítica, además de revisión de código y compilación. Las pruebas requieren Node.js 22.18 o superior.
 
 ```powershell
 cd web

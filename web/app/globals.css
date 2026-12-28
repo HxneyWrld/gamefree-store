@@ -16,14 +16,27 @@ body { background: var(--fondo); color: var(--texto); line-height: 1.45; }
 a { color: inherit; }
 a, button, input { touch-action: manipulation; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.saltar { position: absolute; left: 8px; top: -100px; z-index: 1; padding: 8px 14px; border-radius: 8px; background: var(--lima); color: var(--fondo); font-weight: 800; }
+.saltar { position: absolute; left: 8px; top: -100px; z-index: 20; padding: 8px 14px; border-radius: 8px; background: var(--lima); color: var(--fondo); font-weight: 800; }
 .saltar:focus { top: 8px; }
 #contenido:focus { outline: none; } /* solo recibe el foco al saltar; no es un control */
 :focus-visible { outline: 2px solid var(--lima); outline-offset: 3px; }
 .ancho { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 
 /* 2. Encabezado */
-.encabezado { border-bottom: 1px solid var(--linea); }
+/* Fijo arriba, con fondo sólido y por encima de las tarjetas (.saltar queda más arriba aún) */
+.encabezado { position: sticky; top: 0; z-index: 10; background: var(--fondo); border-bottom: 1px solid var(--linea); transition: transform 200ms ease; view-transition-name: encabezado; }
+@media (max-width: 599px) { .encabezado[data-escondido] { transform: translateY(-100%); } }
+/* Para que no tape lo que se enfoca o el ancla a la que se salta. Con foco de teclado en el encabezado
+   se quita: si no, el navegador desplaza la página al tabular por el menú o escribir en el buscador.
+   En ese caso el margen va solo en #gratis, el ancla del menú */
+html { --margen-encabezado: calc(var(--alto-encabezado, 72px) + 8px); }
+html:not(:has(.encabezado :focus-visible)) { scroll-padding-top: var(--margen-encabezado); }
+html:has(.encabezado :focus-visible) #gratis { scroll-margin-top: var(--margen-encabezado); }
+@media (max-width: 599px) { html { --margen-encabezado: calc(var(--alto-encabezado, 150px) + 8px); } }
+/* En las transiciones se dibuja encima de todo y sin animarse */
+::view-transition-group(encabezado) { z-index: 100; animation: none !important; }
+::view-transition-old(encabezado) { display: none; }
+::view-transition-new(encabezado) { animation: none !important; }
 .encabezado .ancho { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 14px; padding-bottom: 14px; }
 .logo { display: flex; align-items: center; gap: 8px; }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-weight: 600; }

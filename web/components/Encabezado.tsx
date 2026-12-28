@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import Buscador from "./Buscador";
+import EncabezadoFijo from "./EncabezadoFijo";
 import EnlaceTelegram from "./EnlaceTelegram";
 
 export default function Encabezado() {
   return (
-    <header className="encabezado">
+    <EncabezadoFijo>
       <div className="ancho">
         <Link className="logo" href="/">
           <Image src="/simbolo.svg" alt="" width={34} height={34} />
@@ -32,6 +33,6 @@ export default function Encabezado() {
           <Buscador />
         </Suspense>
       </div>
-    </header>
+    </EncabezadoFijo>
   );
 }
