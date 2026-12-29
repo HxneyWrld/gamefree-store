@@ -27,8 +27,9 @@ a, button, input { touch-action: manipulation; }
 .encabezado { position: sticky; top: 0; z-index: 10; background: var(--fondo); border-bottom: 1px solid var(--linea); view-transition-name: encabezado;
   transition: transform 200ms ease, background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease, backdrop-filter 250ms ease, -webkit-backdrop-filter 250ms ease; }
 /* Al desplazarse: vidrio esmerilado. Sin desenfoque en el navegador, queda casi opaco.
-   brightness oscurece lo que hay detrás: sobre una portada blanca se sigue leyendo (contraste AA) */
-.encabezado[data-desplazado] { background: rgb(16 17 19 / .97); border-bottom-color: rgb(255 255 255 / .12); box-shadow: 0 4px 16px rgb(0 0 0 / .35); }
+   brightness oscurece lo que hay detrás: sobre una portada blanca se sigue leyendo (contraste AA).
+   El borde de los controles se aclara para que no se pierda sobre blanco (AA pide 3:1) */
+.encabezado[data-desplazado] { --borde-campo: #8a9098; background: rgb(16 17 19 / .97); border-bottom-color: rgb(255 255 255 / .12); box-shadow: 0 4px 16px rgb(0 0 0 / .35); }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .encabezado[data-desplazado] { background: rgb(16 17 19 / .65); -webkit-backdrop-filter: blur(14px) brightness(.55); backdrop-filter: blur(14px) brightness(.55); }
 }
@@ -52,7 +53,7 @@ nav a:hover { color: var(--texto); }
 .menu-telegram, .linea-telegram, .boton-canal { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 599px) { .menu-telegram .largo { display: none; } }
 .buscar { margin-left: auto; width: 260px; }
-.buscar input { width: 100%; padding: 9px 14px; border: 1px solid var(--borde-campo); border-radius: 8px; background: var(--panel); color: var(--texto); font: inherit; }
+.buscar input { width: 100%; padding: 9px 14px; border: 1px solid var(--borde-campo); border-radius: 8px; background: var(--panel); color: var(--texto); font: inherit; transition: border-color 250ms ease; }
 .buscar input:hover { border-color: var(--suave); }
 
 /* Aviso de cookies: en el flujo de la página, así no tapa nada */
