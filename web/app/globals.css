@@ -23,9 +23,16 @@ a, button, input { touch-action: manipulation; }
 .ancho { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 
 /* 2. Encabezado */
-/* Fijo arriba, con fondo sólido y por encima de las tarjetas (.saltar queda más arriba aún) */
-.encabezado { position: sticky; top: 0; z-index: 10; background: var(--fondo); border-bottom: 1px solid var(--linea); transition: transform 200ms ease; view-transition-name: encabezado; }
-@media (max-width: 599px) { .encabezado[data-escondido] { transform: translateY(-100%); } }
+/* Fijo arriba y por encima de las tarjetas (.saltar queda más arriba aún) */
+.encabezado { position: sticky; top: 0; z-index: 10; background: var(--fondo); border-bottom: 1px solid var(--linea); view-transition-name: encabezado;
+  transition: transform 200ms ease, background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease, backdrop-filter 250ms ease, -webkit-backdrop-filter 250ms ease; }
+/* Al desplazarse: vidrio esmerilado. Sin desenfoque en el navegador, queda casi opaco.
+   brightness oscurece lo que hay detrás: sobre una portada blanca se sigue leyendo (contraste AA) */
+.encabezado[data-desplazado] { background: rgb(16 17 19 / .97); border-bottom-color: rgb(255 255 255 / .12); box-shadow: 0 4px 16px rgb(0 0 0 / .35); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .encabezado[data-desplazado] { background: rgb(16 17 19 / .65); -webkit-backdrop-filter: blur(14px) brightness(.55); backdrop-filter: blur(14px) brightness(.55); }
+}
+@media (max-width: 599px) { .encabezado[data-escondido] { transform: translateY(-100%); box-shadow: none; } } /* sin sombra asomando */
 /* Para que no tape lo que se enfoca o el ancla a la que se salta. Con foco de teclado en el encabezado
    se quita: si no, el navegador desplaza la página al tabular por el menú o escribir en el buscador.
    En ese caso el margen va solo en #gratis, el ancla del menú */

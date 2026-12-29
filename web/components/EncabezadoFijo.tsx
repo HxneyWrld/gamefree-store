@@ -1,6 +1,6 @@
 "use client";
 
-// Acompaña al bajar. En celular se esconde al bajar y vuelve al subir.
+// Acompaña al bajar, con efecto de vidrio. En celular se esconde al bajar y vuelve al subir.
 // Cambia un atributo directamente, para no redibujar en cada desplazamiento.
 import { useEffect, useRef, type ReactNode } from "react";
 import { alDesplazar, type Estado } from "@/lib/encabezado";
@@ -22,7 +22,11 @@ export default function EncabezadoFijo({ children }: { children: ReactNode }) {
       encabezado.toggleAttribute("data-escondido", nuevo.escondido);
     };
 
+    // Fuera del inicio el fondo pasa a ser de vidrio (ver globals.css)
+    const marcarDesplazado = () => encabezado.toggleAttribute("data-desplazado", window.scrollY > 0);
+
     function alMover() {
+      marcarDesplazado();
       // En iOS el rebote se pasa de los bordes: sin recortarlo parecería que se sube
       const y = Math.min(Math.max(window.scrollY, 0), raiz.scrollHeight - raiz.clientHeight);
       const retener =
@@ -81,6 +85,7 @@ export default function EncabezadoFijo({ children }: { children: ReactNode }) {
     // Su alto cambia con el ancho de la pantalla; lo usa scroll-padding en el CSS
     const medir = new ResizeObserver(() => raiz.style.setProperty("--alto-encabezado", `${encabezado.offsetHeight}px`));
     medir.observe(encabezado);
+    marcarDesplazado(); // al recargar a media página no hay evento de desplazamiento
     window.addEventListener("scroll", alMover, { passive: true });
     encabezado.addEventListener("focusin", alEnfocar);
     encabezado.addEventListener("click", alPulsar);
