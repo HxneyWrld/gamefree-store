@@ -30,7 +30,7 @@ begin
 
   -- La petición sale al terminar la transacción; la respuesta queda en net._http_response
   return net.http_post(
-    url := 'https://api.github.com/repos/HxneyWrld/gamefree-store/actions/workflows/recolector.yml/dispatches',
+    url := 'https://api.github.com/repos/AliabPinto/gamefree-store/actions/workflows/recolector.yml/dispatches',
     body := jsonb_build_object('ref', 'main'),
     headers := jsonb_build_object(
       'Authorization', 'Bearer ' || token,
